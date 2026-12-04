@@ -1,0 +1,90 @@
+// wait-mode.js — the cursor waits until you play the right note(s), then moves on.
+//
+// The idea:
+//   - "targets" = the notes under the cursor (one note, or several for a chord).
+//   - "hit"     = which of those you have pressed since the cursor got here.
+//   - When every target has been hit, move the cursor to the next notes.
+// Pressing a key that isn't a target counts as a mistake, but the cursor still waits.
+
+export function createWaitMode(score, keyboard, onChange) {
+  let targets = new Set();
+  let hit = new Set();
+  let stats = { correct: 0, wrong: 0 };
+
+  // Get the notes at the cursor ready. Some cursor positions have nothing to press
+  // (a rest, or the second half of a tied note), so we skip forward past those.
+  function arriveAtCursor() {
+    while (!score.isAtEnd() && score.notesUnderCursor().length === 0) {
+      score.next();
+    }
+    targets = new Set(score.isAtEnd() ? [] : score.notesUnderCursor());
+    hit = new Set();
+    keyboard.setTargets([...targets]);
+    onChange();
+  }
+
+  return {
+    // Start (or restart) from the beginning of the song.
+    start() {
+      score.reset();
+      stats = { correct: 0, wrong: 0 };
+      arriveAtCursor();
+    },
+
+    // Called for every note you play. Returns 'correct', 'wrong',
+    // or null if we aren't practising (no song, or the song is finished).
+    noteOn(note) {
+      if (targets.size === 0) return null;
+
+      if (!targets.has(note)) {
+        stats.wrong++;
+        onChange();
+        return 'wrong';
+      }
+
+      // Pressing the same right key twice in one chord only counts once.
+      if (!hit.has(note)) {
+        hit.add(note);
+        stats.correct++;
+      }
+
+      // All notes of this step played? Move on.
+      if (hit.size === targets.size) {
+        score.next();
+        arriveAtCursor();
+      } else {
+        onChange(); // part of a chord: update the display, keep waiting
+      }
+      return 'correct';
+    },
+
+    // Manual moves with the arrow keys, e.g. to skip a hard bit.
+    skipForward() {
+      if (score.isAtEnd()) return;
+      score.next();
+      arriveAtCursor();
+    },
+
+    skipBack() {
+      // Go back one step, and keep going back past rests and tied notes.
+      // If the cursor stops moving we're at the start, so stop there.
+      do {
+        const before = score.currentTime();
+        score.previous();
+        if (score.currentTime() === before) break;
+      } while (score.notesUnderCursor().length === 0);
+      arriveAtCursor();
+    },
+
+    // Information for the toolbar.
+    get remainingTargets() {
+      return [...targets].filter((note) => !hit.has(note));
+    },
+    get stats() {
+      return stats;
+    },
+    get finished() {
+      return score.isAtEnd();
+    },
+  };
+}

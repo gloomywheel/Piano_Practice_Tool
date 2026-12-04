@@ -1,0 +1,471 @@
+# Obaachan (NieR Gestalt & Replicant Piano Collection) — transcribed from the user's sheet music.
+# Personal practice copy. Convert with:
+#   python3 tools/notes_to_musicxml.py songs/source/obaachan.notes songs/obaachan.musicxml
+#
+# Notes are written exactly as printed: "B5" follows the key signature (B flat here),
+# "Bn5" is a printed natural, "Bb5" a printed flat. See README.md in this folder.
+
+title: Obaachan
+key: -5          # five flats
+time: 4/4
+tempo: 115
+clef1: G
+clef2: G
+
+# ---------- Intro ----------
+bar 1 mark=Intro
+  rh1: B5:h Bn5:q D6:q
+  rh2: E5:w
+  lh1: A3:q E4:q A4:q B4:q
+
+bar 2
+  rh1: Dn6:h Db6:q Bn5:q
+  rh2: A5:q F5:q F5:q Dn5:q
+  lh1: Bn4+D4:w
+
+bar 3
+  rh1: Bb5:w
+  rh2: Db5:q F5:q E5:q A4:q
+  lh1: G3:q D4:q F4:h
+
+bar 4
+  rh1: Bbb4:h D5:q E5:q
+  rh2: A4:w
+  lh1: Bn3:h G4:h
+
+bar 5
+  rh1: F5+Dn5:q D5:q B4:tq[ F4:tq Dn4:tq]
+  lh1: Gn4+C4:w
+
+bar 6 clef2=F
+  rh1: An3+D4:h A5+A6:h~
+  lh1: E3:w~
+
+bar 7 barline=light-light
+  rh1: A5+A6:h. G4:q
+  lh1: E3:w
+
+# ---------- A ----------
+bar 8 mark=A
+  rh1: F4:w
+  rh2: r:q F3:q C4:q B3:q
+  lh1: B2:w
+
+bar 9
+  rh1: r:q C4:q D4:q E4:q
+  rh2: An3:w
+  lh1: R:q E3:q F3:q G3:q
+  lh2: C3:w
+
+bar 10
+  rh1: E4:q D4:q C4:q D4:q
+  lh1: F3:q B3:q An3:q B3:q
+  lh2: D3:h r:h
+
+bar 11
+  rh1: Dn4:h. A4:q
+  lh1: Bn3:q A3:q F3:q B2:q
+
+bar 12
+  rh1: G4:w
+  lh1: E2:q B2:q F3:q G3:q
+
+bar 13
+  rh1: r:q F4:q E4:q. D4:e
+  rh2: An3+D4:w
+  lh1: E3+F2:h r:h
+
+bar 14
+  rh1: C4:h B3:h~
+  lh1: G2:q D3:q F3:q G3:q
+
+bar 15 barline=light-light
+  rh1: B3:h. G4:q
+  lh1: E3+F2:q Gn3:q An3:h
+
+# ---------- B ----------
+bar 16 mark=B
+  rh1: r:q F5:q C6+E5:q B5+D5:q
+  rh2: F4:w
+  lh1: r:q F3:q C4:q D4:q
+  lh2: B2:w
+
+bar 17
+  rh1: An5+C5:w
+  rh2: r:q An4+E5:q B4+F5:q C5+G5:q
+  lh1: E4:q C4:q D4:q E4:q
+  lh2: C3:w
+
+bar 18
+  rh1: F5:w
+  rh2: C5:q B4:q An4:q B4:q
+  lh1: E4:q D4:q C4:q D4:q
+  lh2: D3:h r:h
+
+bar 19
+  rh1: r:q Dn5:q F5:q A5+A4:q
+  rh2: Bn4:w
+  lh1: Dn4:w
+  lh2: r:q Bn3:q A3:q B2:q
+
+bar 20
+  rh1: G5+G4:w
+  rh2: r:q F5:q E5+B4+G4:q D5+F4:q
+  lh1: E2:q B2:h.
+
+bar 21
+  rh1: D5+An4+E4:h C5+A4:q D5+B4:q
+  lh1: r:q F4:q E4:q. D4:e
+  lh2: F2:w
+
+bar 22
+  rh1: r:q F5:q F6+D6:q F5:q
+  rh2: E5+C5:w
+  lh1: C4:h B3:h
+  lh2: G2:w
+
+bar 23 barline=light-light
+  rh1: F5:w
+  rh2: B4:q Gn4:q An4+C5:q F4:q
+  lh1: E3+F2:w
+
+# ---------- C ----------
+bar 24 mark=C
+  rh1: D5:h B4:h
+  rh2: F5:w
+  lh1: r:q F3:q C4:q D4:q
+  lh2: B2:w
+
+bar 25
+  rh1: An4:q. B4:e C5:q. G4:e
+  rh2: E4:h F4:h
+  lh1: r:q C4:q D4:q E4:q
+  lh2: C3:w
+
+bar 26
+  rh1: r:h F5+B4:q F4:q
+  rh2: E4+F4:w
+  lh1: r:q D4:q C4:q D4:q
+  lh2: D3:w
+
+bar 27
+  rh1: r:q F4:q F5+A4:q F4:q
+  lh1: Bn3:q A3:q F3:q B2:q
+  lh2: Dn4:w
+
+bar 28
+  rh1: E4+G4:h D5+B4:h
+  lh1: E2:q B2:q F3:q G3:q
+
+bar 29
+  rh1: C5+An4:q. B4:e A4:q. C5:e
+  lh1: r:q F4:q E4:q D4:q
+  lh2: F2:w
+
+bar 30
+  rh1: r:q F5:q F6+B5:q F5:q
+  rh2: C4+F4+B4:w
+  lh1: G2:h B3:h
+
+bar 31 barline=light-light
+  rh1: F5:h C5:h
+  rh2: B4:q Gn4:q An4:tq[ F4:tq F5:tq]
+  lh1: F2:h. F3:q
+
+# ---------- D ----------
+bar 32 mark=D
+  rh1: F5+D5:h B5+F5:h
+  lh1: B2:q F3:q C4:tq[ D4:tq E4:tq]
+
+bar 33
+  rh1: An5+E5:tq[ An4:tq B5:tq] C6:tq[ E5:tq G5:tq]
+  lh1: r:q E4+C4:q F4+D4:q G4+E4:q
+  lh2: C3:w
+
+bar 34
+  rh1: F5+C5:w
+  rh2: r:tq[ F4:tq B4:tq] An4:tq[ F4:tq B4:tq]
+  lh1: r:q D4:q C4:q D4:q
+  lh2: D3:w
+
+bar 35
+  rh1: Bn4:tq[ A4:tq Bb4:tq] Bn4:tq[ Dn5:tq F5:tq]
+  lh1: Bn3:q A3:q F3:q B2:q
+  lh2: Dn4:w
+
+bar 36
+  rh1: G5+E5:h D6+B5+D5:h
+  lh1: E2:q B2:q F3:tq[ G3:tq B3:tq]
+
+bar 37
+  rh1: C6:tq[ C5:tq B5:tq] An5:tq[ D5:tq C6:tq]
+  lh1: F2:q An3+F4:q E4:q D4:e. D3+G2:s~
+
+bar 38
+  rh1: B5+F5:w
+  rh2: r:tq[ C5:tq E5:tq] D5:tq[ B4:tq F4:tq]
+  lh1: C4+D3+G2:h B3:h~
+
+bar 39
+  rh1: E4:tq[ D4:tq F4:tq] E4:tq[ D4:tq B3:tq]
+  lh1: B3:w
+
+bar 40
+  rh1: R:h E4:tq[ Gn4:tq E5:tq]
+  lh1: E3:tq[ Gn3:tq B3:tq] R:h
+  lh2: E2:w
+
+bar 41 barline=light-light
+  rh1: D5:tq[ F4:tq An4:tq] C5:tq[ F5:tq F6:tq]
+  lh1: An3+F3:w
+  lh2: r:h F2:h
+
+# ---------- E ----------
+bar 42 mark=E
+  rh1: r:tq[ F4:tq B4:tq] C5:tq[ D5:tq E5:tq]
+  lh1: B2:q F3:q D4:q F3:q
+
+bar 43
+  rh1: F5+B4:tq[ Gn4:tq E5:tq] D5:tq[ E4:tq C5:tq]
+  lh1: C3+B3:h An3+F3:h
+
+bar 44
+  rh1: r:tq[ B4:tq F4:tq] D4:tq[ B4:tq An4:tq]
+  lh1: D3:q F3:q B3:q F3:q
+
+bar 45
+  rh1: Ab4:e Gn4:e Gb4:e F4:e~ F4:e B4:e F5:q
+  lh1: Dn3+A3:h B2:h
+
+bar 46
+  rh1: r:tq[ A5:tq G5:tq] F5:tq[ E5:tq B4:tq]
+  lh1: E2:q B2:q F3:q G3:q
+
+bar 47
+  rh1: D5:tq[ E4:tq C5:tq] D4:tq[ B4:tq C4:tq]
+  lh1: E3+F2:h An3+F3:h
+
+bar 48
+  rh1: An4:tq[ C5:tq B4:tq] F4:tq[ E4:tq D4:tq]
+  lh1: G2:q D3:q B3:h
+
+bar 49
+  rh1: r:tq[ Bn3:tq C4:tq] E4:tq[ A4:tq G4:tq]
+  lh1: E3+F2:h An3+C3:h
+
+bar 50
+  rh1: r:tq[ En4:tq F4:tq] B4:tq[ D5:tq F5:tq]
+  lh1: B2:q F3:q B3+D4+F4:q F3:q
+
+bar 51
+  rh1: B5:tq[ C5:tq B5:tq] An5:tq[ D5:tq B5:tq]
+  lh1: C3:q F3:q An3+C4+E4:q F3:q
+
+bar 52
+  rh1: E5:tq[ C6:tq F5:tq] D6:tq[ G5:tq E6:tq]
+  lh1: D3:q F3:q B3+D4+F4:q F3:q
+
+bar 53
+  rh1: A5:tq[ F6:tq r:tq] r:e E6:e Dn6:te[ Bn5:te Bb5:te]
+  lh1: Dn3:q F3:q A3+Dn4:q F3:q
+
+# 8va: from here to "/8va", play an octave higher than printed.
+bar 54
+  rh1: 8va A5:te[ F5:te G5:te] r:q r:e A5:e G5:te[ E5:te B4:te]
+  lh1: E2:q E3:q G3+B3+E4:q E3:q
+
+bar 55
+  rh1: r:e G5:e F5:te[ E5:te B4:te] An4:e E5:e D5:te[ F4:te E4:te] /8va
+  lh1: F2:q F3:q An3+E4:q F3:q
+
+bar 56
+  rh1: C6:te[ B5:te E5:te] D5:te[ B5:te A5:te] D5:te[ C5:te A5:te] G5:te[ C5:te B4:te]
+  lh1: G2:q D3:q G3+B3+D4:q D3:q
+
+bar 57 barline=light-light
+  rh1: G5:te[ F5:te B4:te] An4:q r:s B4:s Bn4:s C5:s D5:s Dn5:s E5:s En5:s
+  lh1: F2:q C3:q An3:q C3:q
+
+# ---------- F ----------
+bar 58 mark=F
+  rh1: r:te[ F5:te C5:te] E5:s D5:s B4:s F4:s E4:te[ D4:te F4:te] E4:s D4:s B3:s F3:s
+  lh1: B1:q F2:q B2+D3:q F2:q
+
+bar 59
+  rh1: C4:s An3:s B3:s C4:s D4:s E4:s F4:s An4:s C5:s A4:s B4:s C5:s D5:s E5:s F5:s An5:s
+  lh1: C2:q F2:q E3:q F2:q
+
+bar 60
+  rh1: 8va C5:s An4:s B4:s C5:s D5:s E5:s F5:s An5:s C6:s A5:s C6:s B5:s A5:s G5:s F5:s E5:s /8va
+  lh1: D2:q F3:q B3+D4:q F3:q
+
+bar 61
+  rh1: Bn5:s F6:s Bn5:s Bb5:s A5:s G5:s F5:e~ F5:s E5:s Dn5:s F5:s Cb5:5/4s[ B4:5/4s A4:5/4s G4:5/4s F4:5/4s]
+  lh1: Dn2:q F3:q A3+Cb4:q F3:q
+
+bar 62
+  rh1: G4:s Dn4:s F4:s D4:s E4:s F4:s G4:s B4:s D5:s An4:s C5:s A4:s B4:s C5:s D5:s F5:s
+  lh1: E2:q B2:q G3:q B2:q
+
+bar 63
+  rh1: C6:s C5:s D5:s Dn5:s B5:s D5:s E5:s En5:s An5:5/4s[ F5:5/4s G5:5/4s Gn5:5/4s Ab5:5/4s] An5:s C6:s F5:s 8va F6:s~
+  lh1: F2:q C3:q An3:q C3:q
+
+# The 17-note run: 17 sixteenths in the time of 12 (three beats).
+bar 64
+  rh1: F6:s E6:s D6:s C6:s B5:17/12s[ A5:17/12s G5:17/12s F5:17/12s E5:17/12s D5:17/12s /8va C6:17/12s B5:17/12s A5:17/12s G5:17/12s F5:17/12s E5:17/12s D5:17/12s C5:17/12s B4:17/12s A4:17/12s G4:17/12s]
+  lh1: G1:q G2:q B2+D3:q G2:q
+
+bar 65 barline=light-light
+  rh1: F4:s Gn3:s B3:s E4:s~ E4:s Gn4:s B4:s E5:s~ E5:s An4:s C5:s E5:s F5:s An5:s C6:s F6:s
+  lh1: F1:q F3:q F3:q An3+C4+E4:q
+
+# ---------- G ----------
+# Left hand: triplet chords all the way through.
+bar 66 mark=G
+  rh1: F5+D6+F6:h F5+B5:h
+  lh1: B1+B2:te[ F3+B3+D4:te F3+B3+D4:te] F3+B3+D4+F4:te[ F3+B3+D4+F4:te F3+B3+D4+F4:te] B3+D4+F4+B4:te[ B3+D4+F4+B4:te B3+D4+F4+B4:te] B3+D4+F4+B4:te[ B3+D4+F4+B4:te B3+D4+F4+B4:te]
+
+bar 67
+  rh1: An4+F5+An5:q B4+F5+B5:q C5+F5+C6:q. G4+G5:e
+  lh1: C2+C3:te[ E3+An3+C4:te E3+A3+C4:te] E3+A3+C4:te[ E3+A3+C4:te E3+A3+C4:te] E3+A3+D4:te[ E3+A3+D4:te E3+A3+D4:te] E3+A3+E4:te[ E3+A3+E4:te E3+A3+E4:te]
+
+bar 68
+  rh1: F4+C5+F5:q B4:q An4:q B4:q
+  lh1: D2+D3:te[ F3+B3+E4:te F3+B3+E4:te] F3+B3+D4:te[ F3+B3+D4:te F3+B3+D4:te] F3+B3+C4:te[ F3+B3+C4:te F3+B3+C4:te] F3+B3+D4:te[ F3+B3+D4:te F3+B3+D4:te]
+
+bar 69
+  rh1: Dn4+A4+Bn4:q r:te[ A4+F5:te A4+F5:te] A4+F5:te[ F5+F6:te F5+F6:te] F5+F6:te[ F5+F6:te F5+F6:te]
+  lh1: Dn1+Dn2:te[ F3+A3+Bn3:te F3+A3+B3:te] F3+A3+B3+Dn4:te[ F3+A3+B3+D4:te F3+A3+B3+D4:te] F3+A3+B3+D4:te[ A3+B3+D4+F4:te A3+B3+D4+F4:te] A3+B3+D4+F4:te[ A3+B3+D4+F4:te A3+B3+D4+F4:te]
+
+bar 70
+  rh1: G5+E6+G6:h D5+B5+D6:h
+  lh1: E1+E2:te[ E3+G3+B3:te E3+G3+B3:te] E3+G3+B3:te[ G3+B3+E4:te G3+B3+E4:te] G3+B3+E4:te[ B3+E4+G4:te B3+E4+G4:te] B3+E4+G4:te[ B3+E4+G4:te B3+E4+G4:te]
+
+bar 71
+  rh1: C5+An5+C6:q B4+B5:q An4+A5:q. C5+C6:e
+  lh1: F1+F2:te[ F3+An3+C4:te F3+A3+C4:te] A3+C4+F4:te[ A3+C4+F4:te A3+C4+F4:te] A3+C4+E4:te[ A3+C4+E4:te A3+C4+E4:te] A3+C4+D4:te[ A3+C4+D4:te A3+C4+D4:te]
+
+bar 72
+  rh1: B4+G5+B5:q r:te[ B4+D5+F5:te B4+D5+F5:te] B4+D5+F5:te[ B4+D5+F5+B5:te B4+D5+F5+B5:te] B4+D5+F5+B5:te[ B4+D5+F5+B5:te B4+D5+F5+B5:te]
+  lh1: G1+G2:te[ G3+B3+C4+G4:te G3+B3+C4+G4:te] G3+B3+C4+G4:te[ G3+B3+C4+G4:te G3+B3+C4+G4:te] G3+B3+C4+G4:te[ G3+B3+C4+G4:te G3+B3+C4+G4:te] G3+B3+C4+G4:te[ G3+B3+C4+G4:te G3+B3+C4+G4:te]
+
+bar 73 barline=light-light
+  rh1: r:te[ B4+E5:te B4+E5:te] B4+E5:te[ B4+E5+B5:te B4+E5+B5:te] r:te[ C5+E5+An5:te C5+E5+A5:te] C5+E5+A5:te[ C5+E5+C6:te C5+E5+C6:te]
+  lh1: F1+F2:te[ Gn3+B3+E4:te G3+B3+E4:te] G3+B3+E4:te[ G3+B3+E4+Gn4:te G3+B3+E4+G4:te] F1+F2:te[ F3+An3+C4:te F3+A3+C4:te] F3+A3+C4:te[ F3+A3+C4+F4:te F3+A3+C4+F4:te]
+
+# ---------- H ----------
+bar 74 mark=H
+  rh1: F4+D5+F5:h B4+F5+B5:h
+  lh1: B1:s B2:s C3:s D3:s E3:s F3:s Gn3:s An3:s B3:s C4:s D4:s E4:s F4:s Gn4:s An4:s B4:s
+
+bar 75
+  rh1: An4+F5+An5:q B4+F5+B5:q C5+F5+C6:q. G4+G5:e
+  lh1: C2:s E3:s F3:s An3:s C4:s E3:s F3:s A3:s D4:s E3:s F3:s A3:s E4:s E3:s F3:s A3:s
+
+bar 76
+  rh1: F4+B4+F5:q B4:q An4:q B4:q
+  lh1: D2:s F3:s B3:s D4:s F4:s D4:s B3:s F3:s F4:s D4:s An3:s F3:s F4:s D4:s B3:s F3:s
+
+# The run starts in the left hand and carries on in the right-hand staff (rh2).
+# "R" rests are invisible: they only hold the place.
+bar 77
+  rh1: Dn4+A4+Bn4:w
+  rh2: R:q R:s Dn4:s F4:s A4:s Bb4:s Bn4:s Dn5:s F5:s A5:s Bn5:s Dn6:s F6:s
+  lh1: Dn2:s F3:s A3:s B3:s Bn3:s R:s R:s R:s R:h
+
+bar 78
+  rh1: G5+E6+G6:h D5+B5+D6:h
+  rh2: R:h R:e R:s G4:s A4:s B4:s C5:s D5:s
+  lh1: E2:s B2:s E3:s F3:s G3:s A3:s B3:s C4:s D4:s E4:s F4:s R:s R:q
+
+bar 79
+  rh1: E5+C6:q E5+B5:q C5+An5:q. E5+C6:e
+  lh1: F2:s F3:s An3:s C4:s F4:s C4:s A3:s F3:s E4:s C4:s A3:s F3:s D4:s C4:s A3:s F3:s
+
+# 17 sixteenths in the time of 16 (the whole bar), crossing into the right-hand staff.
+bar 80
+  rh1: D5+F5+B5:w
+  rh2: R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s G4:17/16s A4:17/16s B4:17/16s C5:17/16s D5:17/16s E5:17/16s
+  lh1: G2:17/16s[ D3:17/16s E3:17/16s F3:17/16s G3:17/16s A3:17/16s B3:17/16s C4:17/16s D4:17/16s E4:17/16s F4:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s R:17/16s]
+
+# 8va in both hands from beat 3. The right hand's lasts until bar 84.
+bar 81
+  rh1: F5:s B4:s E5:s Gn4:s B4:s E5:s Gn5:s B5:s 8va F5:s B4:s E5:s G4:s B4:s E5:s Gn5:s B5:s
+  lh1: F2:e E3:e B3:q 8va F2:e E3:e B3:q /8va
+
+bar 82 clef2=G
+  rh1: F6:s B5:s E6:s Gn5:s F6:s B5:s E6:s G5:s F6:s B5:s E6:s G5:s F6:s B5:s E6:s G5:s
+  lh1: F4:e E5:e B5:q~ B5:h
+
+# Printed as a "repeat the previous bar" sign (with rit.); written out here.
+bar 83
+  rh1: F6:s B5:s E6:s Gn5:s F6:s B5:s E6:s G5:s F6:s B5:s E6:s G5:s F6:s B5:s E6:s G5:s
+  lh1: F5:e B5:e E6:q~ E6:h
+
+# A rolled (arpeggiated) chord in both hands.
+bar 84 barline=light-light
+  rh1: B5+E6+F6:w /8va
+  lh1: F5+B5+E6+F6:w
+
+# ---------- I ----------
+bar 85 mark=I tempo=90
+  rh1: R:h B5:h
+  rh2: F5:h D5:h
+  lh1: B3+D4+F4:w
+
+bar 86
+  rh1: An5:q. B5:e C6:q. G5:e
+  rh2: E5:h. An4:q
+  lh1: r:q C4:q D4:q E4:q
+
+bar 87
+  rh1: F5:w
+  rh2: C5:q B4:q An4:q B4:q
+  lh1: E4:q D4:q C4:q D4:q
+
+bar 88
+  rh1: r:q Dn5:q F5:q A5:q
+  rh2: Bn4:w
+  lh1: Dn4:q F4:q A4:q Bn4:q
+
+bar 89
+  rh1: G5:h B5+D6:h
+  lh1: E5:q F5:q D5:q B4:q
+
+bar 90
+  rh1: C6:q B5:q An5:q. C6:e
+  rh2: E5:q D5:q C5:q. E5:e
+  lh1: r:q F4:q E4:q D4:q
+
+# The low G and B are held (tied) from here to bar 94.
+bar 91
+  rh1: B5:q F5:q B5+F6:q F5:q
+  rh2: F5:w
+  lh1: C4:h B3:h~
+  lh2: G3:w~
+
+bar 92
+  rh1: B5+F6:q F5:q B5+F6:q F5:q
+  lh1: B3:w~
+  lh2: G3:w~
+
+bar 93
+  rh1: B5+F6:q F5:q B5+F6:q F5:q
+  lh1: B3:w~
+  lh2: G3:w~
+
+bar 94
+  rh1: B5+F6:w
+  lh1: B3:w
+  lh2: G3:w
+
+# The arpeggio climbs from the left hand into the right hand, then up again under the 8va.
+bar 95 tempo=70 clef2=F
+  rh1: r:h. A4:s E5:s C5:s D5:s
+  lh1: B1+B2:q F2:s C3:s D3:s E3:s A3:s E4:s C4:s D4:s R:q
+
+# The last chord is rolled, with a pause (fermata), and rit.
+bar 96
+  rh1: 8va A4:s E5:s C5:s D5:s A5:q E5+B5+E6:h /8va
+  lh1: r:w

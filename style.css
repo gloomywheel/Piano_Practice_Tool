@@ -1,0 +1,151 @@
+/* The whole page fills the window and is split into a top third and bottom two-thirds. */
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: sans-serif;
+  background: #1e1e24;
+  color: #eee;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+#top {
+  height: 33.3vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.6rem 0.6rem;
+  box-sizing: border-box;
+}
+
+#score-area {
+  height: 66.7vh;
+  background: #fff;
+  color: #333;
+  overflow-y: auto;   /* the sheet music scrolls up and down inside this box */
+  overflow-x: hidden; /* but never sideways */
+}
+
+.placeholder {
+  text-align: center;
+  margin-top: 3rem;
+  color: #888;
+}
+
+#score {
+  padding: 0 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+/* The "hidden" attribute normally hides things, but "display: flex" etc. can override it. */
+[hidden] { display: none !important; }
+
+#tempo-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#bpm-label {
+  min-width: 4.5em;
+}
+
+.toolbar button,
+.toolbar select,
+.toolbar .button {
+  font: inherit;
+  padding: 0.25rem 0.7rem;
+  background: #3a3a46;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.toolbar button:hover,
+.toolbar .button:hover {
+  background: #4a4a58;
+}
+
+#status {
+  color: #999;
+}
+
+#target-info {
+  color: #ffc94d;
+  font-weight: bold;
+}
+
+#last-note {
+  font-weight: bold;
+  color: #7cc4ff;
+}
+
+/* ---- Keyboard ----
+   Every key is positioned absolutely inside #keyboard.
+   keyboard.js sets each key's "left" and "width" in percent, so the keyboard stretches to fit. */
+#keyboard {
+  position: relative;
+  flex: 1; /* take all the height left in the top third */
+  user-select: none;
+}
+
+.key {
+  position: absolute;
+  top: 0;
+  box-sizing: border-box;
+  border-radius: 0 0 4px 4px;
+}
+
+.key.white {
+  height: 100%;
+  background: #fafafa;
+  border: 1px solid #555;
+  z-index: 1;
+}
+
+.key.black {
+  height: 62%;
+  background: #222;
+  border: 1px solid #000;
+  z-index: 2; /* black keys sit on top of white keys */
+}
+
+/* Little "C4" labels on the C keys so you can find your place. */
+.key .label {
+  position: absolute;
+  bottom: 4px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.6rem;
+  color: #999;
+}
+
+/* A key the music says to play next. */
+.key.white.target { background: #ffd970; }
+.key.black.target { background: #b8860b; }
+
+/* A key you are holding down right now (comes after .target, so it wins if both apply). */
+.key.white.pressed { background: #7cc4ff; }
+.key.black.pressed { background: #2a7fc4; }
+
+/* In wait mode, a held key turns green if it was right and red if it was wrong.
+   These come last, so they win over .pressed and .target. */
+.key.white.correct { background: #5fd35f; }
+.key.black.correct { background: #2e9e2e; }
+.key.white.wrong   { background: #ff6b6b; }
+.key.black.wrong   { background: #c42b2b; }
+
+#score-info { color: #ccc; }
+#score-info .good { color: #5fd35f; }
+#score-info .bad  { color: #ff6b6b; }

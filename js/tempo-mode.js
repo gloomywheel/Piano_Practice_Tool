@@ -1,0 +1,157 @@
+// tempo-mode.js — the cursor moves on its own at a set speed (BPM),
+// and every note you play is checked against the time it was due.
+//
+// The idea:
+//   1. Before starting, walk through the whole song once and write down
+//      when every note is due, in seconds. (This is the "timeline".)
+//   2. Start a clock. Many times a second (each screen refresh), look at the clock,
+//      move the cursor to wherever the music should be, and mark notes as
+//      "missed" once their time has passed without you playing them.
+//   3. When you play a note, look for a due note with the same pitch close to that moment.
+//      Found one: it's a hit. Didn't: it's a wrong (extra) note.
+
+const HIT_WINDOW = 0.15;  // seconds early or late that still counts as "on time"
+const COUNT_IN_BEATS = 4; // beats of "get ready" before the music starts
+
+export function createTempoMode(score, keyboard, onChange) {
+  let phase = 'idle';  // 'idle' -> 'count-in' -> 'playing' -> 'done'
+  let timeline = [];   // every cursor position: { seconds, notes }
+  let expected = [];   // every note you should play: { note, seconds, status }
+  let cursorIndex = 0; // which timeline entry the cursor is on
+  let songStart = 0;   // clock time (in seconds) when the first note is due
+  let beatLength = 0;  // seconds per beat
+  let countdown = 0;
+  let stats = { hit: 0, missed: 0, extra: 0, total: 0 };
+  let frameRequest = null;
+
+  // Seconds since the first note was due. Negative during the count-in.
+  // "clockMs" is a time from performance.now() or from a key/MIDI event, in milliseconds.
+  function songTime(clockMs = performance.now()) {
+    return clockMs / 1000 - songStart;
+  }
+
+  // Runs once per screen refresh (about 60 times a second) while playing.
+  function tick() {
+    const now = songTime();
+
+    if (now < 0) {
+      // Still counting in: show 4, 3, 2, 1.
+      phase = 'count-in';
+      countdown = Math.ceil(-now / beatLength);
+    } else {
+      phase = 'playing';
+
+      // Move the cursor forward until it reaches the current moment in the music.
+      while (cursorIndex + 1 < timeline.length && timeline[cursorIndex + 1].seconds <= now) {
+        cursorIndex++;
+        score.next();
+        keyboard.setTargets(timeline[cursorIndex].notes);
+      }
+
+      // Any note whose time (plus the window) has passed without being played is missed.
+      for (const item of expected) {
+        if (item.status === 'waiting' && now > item.seconds + HIT_WINDOW) {
+          item.status = 'missed';
+          stats.missed++;
+        }
+      }
+
+      // Every note is either hit or missed: the song is over.
+      if (expected.every((item) => item.status !== 'waiting')) {
+        phase = 'done';
+        keyboard.setTargets([]);
+        onChange();
+        return; // don't ask for another tick: this stops the loop
+      }
+    }
+
+    onChange();
+    frameRequest = requestAnimationFrame(tick); // run tick again on the next screen refresh
+  }
+
+  function stop() {
+    if (frameRequest !== null) cancelAnimationFrame(frameRequest);
+    frameRequest = null;
+  }
+
+  return {
+    start(bpm) {
+      stop();
+
+      // One beat = one quarter note, and a whole note is 4 quarter notes.
+      beatLength = 60 / bpm;
+
+      // The slider sets the speed of the opening. If the music changes tempo later
+      // (say from 115 to 90), it changes by the same proportion at your speed:
+      // with the slider on 80, that bar plays at 80 × 90/115 ≈ 63.
+      const steps = score.buildTimeline();
+      const writtenStart = steps[0]?.bpm || bpm;
+      const speed = bpm / writtenStart; // 1 = as fast as written, 0.5 = half speed
+
+      // score.buildTimeline() gives times in whole notes. Convert each gap between
+      // cursor positions to seconds, using the tempo of the bar the gap is in.
+      let seconds = 0;
+      timeline = steps.map((step, i) => {
+        if (i > 0) {
+          const previous = steps[i - 1];
+          const barBpm = (previous.bpm || writtenStart) * speed;
+          seconds += (step.time - previous.time) * 4 * (60 / barBpm);
+        }
+        return { seconds, notes: step.notes };
+      });
+
+      // A chord adds one entry per note: each note is scored on its own.
+      expected = [];
+      for (const step of timeline) {
+        for (const note of step.notes) {
+          expected.push({ note, seconds: step.seconds, status: 'waiting' });
+        }
+      }
+
+      stats = { hit: 0, missed: 0, extra: 0, total: expected.length };
+      cursorIndex = 0;
+      keyboard.setTargets(timeline[0]?.notes ?? []);
+
+      // The first note is due after the count-in.
+      songStart = performance.now() / 1000 + COUNT_IN_BEATS * beatLength;
+      phase = 'count-in';
+      frameRequest = requestAnimationFrame(tick);
+    },
+
+    stop() {
+      stop();
+      phase = 'idle';
+      keyboard.setTargets([]);
+      onChange();
+    },
+
+    // Called for every note you play, with the time you played it.
+    // Returns 'correct', 'wrong', or null if tempo mode isn't running.
+    noteOn(note, clockMs) {
+      if (phase !== 'playing' && phase !== 'count-in') return null;
+      const playedAt = songTime(clockMs);
+
+      // Find a note of this pitch that is still waiting and due within the window.
+      const match = expected.find((item) =>
+        item.status === 'waiting' &&
+        item.note === note &&
+        Math.abs(item.seconds - playedAt) <= HIT_WINDOW
+      );
+
+      if (match) {
+        match.status = 'hit';
+        stats.hit++;
+        onChange();
+        return 'correct';
+      }
+      stats.extra++;
+      onChange();
+      return 'wrong';
+    },
+
+    // Information for the toolbar.
+    get phase() { return phase; },
+    get countdown() { return countdown; },
+    get stats() { return stats; },
+  };
+}

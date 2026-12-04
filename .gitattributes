@@ -1,0 +1,5 @@
+# Keep Linux-style line endings in every text file, on Windows too.
+* text=auto eol=lf
+
+# Zipped MusicXML is binary: never change it.
+*.mxl binary

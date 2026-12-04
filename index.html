@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Piano Practice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top third: status bar + piano keyboard -->
+  <section id="top">
+    <!-- Row 1: controls -->
+    <div class="toolbar">
+      <label class="button">
+        Open song…
+        <input type="file" id="file-input" accept=".musicxml,.xml,.mxl" hidden>
+      </label>
+      <select id="example-select">
+        <option value="">Examples…</option>
+        <option value="songs/ode-to-joy.musicxml">Ode to Joy</option>
+        <option value="songs/chord-test.musicxml">Test: chords, rest, tie</option>
+        <option value="songs/obaachan.musicxml">Obaachan</option>
+      </select>
+
+      <select id="mode-select">
+        <option value="wait">Wait mode</option>
+        <option value="tempo">Tempo mode</option>
+      </select>
+
+      <span id="tempo-controls" hidden title="Speed of the opening. Where the music changes tempo, it speeds up or slows down from there by the same amount.">
+        <input type="range" id="bpm-slider" min="30" max="200" value="80">
+        <span id="bpm-label">80 BPM</span>
+      </span>
+
+      <button id="start-button">▶ Start</button>
+      <button id="stop-button" hidden>■ Stop</button>
+      <button id="back-button" title="Left arrow">◀ Back</button>
+      <button id="next-button" title="Right arrow">Skip ▶</button>
+    </div>
+
+    <!-- Row 2: information -->
+    <div class="toolbar">
+      <span id="target-info"></span>
+      <span id="score-info"></span>
+      <span id="last-note"></span>
+      <span id="octave-info"></span>
+      <span id="status">Starting…</span>
+    </div>
+    <div id="keyboard"></div>
+  </section>
+
+  <!-- Bottom two-thirds: sheet music. OSMD draws inside #score. -->
+  <section id="score-area">
+    <div id="score">
+      <p class="placeholder">Open a MusicXML file (.musicxml or .mxl), or try the example.</p>
+    </div>
+  </section>
+
+  <!-- OSMD (version 1.9.9), saved in lib/ so the app works without internet.
+       It must load before our own code, which uses it. -->
+  <script src="lib/opensheetmusicdisplay.min.js"></script>
+
+  <!-- type="module" lets our JS files import from each other.
+       Modules only work when the page is served (python3 -m http.server), not opened as a file. -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

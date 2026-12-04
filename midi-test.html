@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MIDI Test</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; background: #1e1e24; color: #eee; }
+    #status { padding: 0.6rem; background: #33333d; border-radius: 6px; }
+    #log { font-family: monospace; background: #111; padding: 0.6rem; border-radius: 6px; height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>Step 1: MIDI test</h1>
+
+  <p id="status">Asking Chrome for MIDI access…</p>
+
+  <h2>MIDI input devices</h2>
+  <ul id="devices"></ul>
+
+  <h2>Notes you play (newest at the top)</h2>
+  <div id="log"></div>
+
+  <!-- The JavaScript lives in its own file. It runs after the HTML above exists. -->
+  <script src="midi-test.js"></script>
+</body>
+</html>
