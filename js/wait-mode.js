@@ -10,12 +10,26 @@ export function createWaitMode(score, keyboard, onChange) {
   let targets = new Set();
   let hit = new Set();
   let stats = { correct: 0, wrong: 0 };
+  let segment = null; // { from, to } in whole notes: only practise these bars, over and over
+  let laps = 0;       // how many times you've played the whole segment
+
+  const outsideSegment = () =>
+    segment && (score.isAtEnd() || score.currentTime() < segment.from - 1e-9 || score.currentTime() >= segment.to - 1e-9);
 
   // Get the notes at the cursor ready. Some cursor positions have nothing to press
   // (a rest, or the second half of a tied note), so we skip forward past those.
-  function arriveAtCursor() {
-    while (!score.isAtEnd() && score.notesUnderCursor().length === 0) {
-      score.next();
+  // With a segment, going past its end (or being outside it) jumps back to its first note.
+  function arriveAtCursor(countLap = false) {
+    for (let tries = 0; tries < 2; tries++) {
+      if (outsideSegment()) {
+        if (countLap) laps++;
+        countLap = false;
+        score.goTo(segment.from);
+      }
+      while (!score.isAtEnd() && score.notesUnderCursor().length === 0) {
+        score.next();
+      }
+      if (!outsideSegment()) break; // (if the segment had only rests, give up after one more try)
     }
     targets = new Set(score.isAtEnd() ? [] : score.notesUnderCursor());
     hit = new Set();
@@ -24,11 +38,18 @@ export function createWaitMode(score, keyboard, onChange) {
   }
 
   return {
-    // Start (or restart) from the beginning of the song.
+    // Start (or restart) from the beginning of the song, or of the segment if there is one.
     start() {
-      score.reset();
+      if (segment) score.goTo(segment.from);
+      else score.reset();
       stats = { correct: 0, wrong: 0 };
+      laps = 0;
       arriveAtCursor();
+    },
+
+    // Practise only these bars: { from, to } in whole notes, or null for the whole song.
+    setSegment(range) {
+      segment = range;
     },
 
     // Called for every note you play. Returns 'correct', 'wrong',
@@ -51,11 +72,16 @@ export function createWaitMode(score, keyboard, onChange) {
       // All notes of this step played? Move on.
       if (hit.size === targets.size) {
         score.next();
-        arriveAtCursor();
+        arriveAtCursor(true);
       } else {
         onChange(); // part of a chord: update the display, keep waiting
       }
       return 'correct';
+    },
+
+    // Carry on from wherever the cursor is now (after you clicked somewhere in the music).
+    resume() {
+      arriveAtCursor();
     },
 
     // Manual moves with the arrow keys, e.g. to skip a hard bit.
@@ -84,7 +110,10 @@ export function createWaitMode(score, keyboard, onChange) {
       return stats;
     },
     get finished() {
-      return score.isAtEnd();
+      return !segment && score.isAtEnd();
+    },
+    get laps() {
+      return laps;
     },
   };
 }

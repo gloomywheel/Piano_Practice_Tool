@@ -149,3 +149,23 @@ body {
 #score-info { color: #ccc; }
 #score-info .good { color: #5fd35f; }
 #score-info .bad  { color: #ff6b6b; }
+
+/* You can click a note in the music to move the cursor there. */
+#score svg { cursor: pointer; }
+
+/* The bars chosen with the Segment button. pointer-events: none lets clicks pass through to the music. */
+.segment-highlight {
+  position: absolute;
+  background: rgba(80, 160, 255, 0.15);
+  border: 1px solid rgba(80, 160, 255, 0.5);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* The Segment button while choosing bars or while a segment is on. */
+.toolbar button.active {
+  background: #2a5a8a;
+  border-color: #50a0ff;
+}
+
+#segment-info { color: #7cc4ff; }

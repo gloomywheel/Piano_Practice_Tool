@@ -11,7 +11,7 @@
 //      Found one: it's a hit. Didn't: it's a wrong (extra) note.
 
 const HIT_WINDOW = 0.15;  // seconds early or late that still counts as "on time"
-const COUNT_IN_BEATS = 4; // beats of "get ready" before the music starts
+const COUNT_IN_BEATS = 4; // beats of "get ready" before the music starts (3 when you go again in a segment)
 
 export function createTempoMode(score, keyboard, onChange) {
   let phase = 'idle';  // 'idle' -> 'count-in' -> 'playing' -> 'done'
@@ -23,6 +23,8 @@ export function createTempoMode(score, keyboard, onChange) {
   let countdown = 0;
   let stats = { hit: 0, missed: 0, extra: 0, total: 0 };
   let frameRequest = null;
+  let holdAtStart = false; // when finished, go back to the first note and wait there (for segments)
+  let songSteps = null;    // score.buildTimeline(), kept so going again doesn't have to walk the song again
 
   // Seconds since the first note was due. Negative during the count-in.
   // "clockMs" is a time from performance.now() or from a key/MIDI event, in milliseconds.
@@ -59,7 +61,13 @@ export function createTempoMode(score, keyboard, onChange) {
       // Every note is either hit or missed: the song is over.
       if (expected.every((item) => item.status !== 'waiting')) {
         phase = 'done';
-        keyboard.setTargets([]);
+        if (holdAtStart && timeline.length > 0) {
+          // Back to the first note of the segment, ready to go again.
+          score.goTo(timeline[0].time);
+          keyboard.setTargets(timeline[0].notes);
+        } else {
+          keyboard.setTargets([]);
+        }
         onChange();
         return; // don't ask for another tick: this stops the loop
       }
@@ -75,8 +83,14 @@ export function createTempoMode(score, keyboard, onChange) {
   }
 
   return {
-    start(bpm) {
+    // Options (all in whole notes from the start of the song):
+    //   from: where to begin (0 = the beginning)
+    //   to:   where to stop (leave it out to play to the end)
+    //   countIn: beats of "get ready" (4 if left out)
+    //   hold: when finished, go back to "from" and wait there
+    start(bpm, { from = 0, to = Infinity, countIn = COUNT_IN_BEATS, hold = false } = {}) {
       stop();
+      holdAtStart = hold;
 
       // One beat = one quarter note, and a whole note is 4 quarter notes.
       beatLength = 60 / bpm;
@@ -84,7 +98,8 @@ export function createTempoMode(score, keyboard, onChange) {
       // The slider sets the speed of the opening. If the music changes tempo later
       // (say from 115 to 90), it changes by the same proportion at your speed:
       // with the slider on 80, that bar plays at 80 × 90/115 ≈ 63.
-      const steps = score.buildTimeline();
+      songSteps ??= score.buildTimeline();
+      const steps = songSteps;
       const writtenStart = steps[0]?.bpm || bpm;
       const speed = bpm / writtenStart; // 1 = as fast as written, 0.5 = half speed
 
@@ -97,8 +112,15 @@ export function createTempoMode(score, keyboard, onChange) {
           const barBpm = (previous.bpm || writtenStart) * speed;
           seconds += (step.time - previous.time) * 4 * (60 / barBpm);
         }
-        return { seconds, notes: step.notes };
+        return { seconds, time: step.time, notes: step.notes };
       });
+
+      // Playing only part of the song: keep just the steps from "from" up to "to",
+      // and count the seconds from there, so the first note is due right after the count-in.
+      timeline = timeline.filter((step) => step.time >= from - 1e-9 && step.time < to - 1e-9);
+      const offset = timeline[0]?.seconds ?? 0;
+      for (const step of timeline) step.seconds -= offset;
+      score.goTo(timeline[0]?.time ?? 0);
 
       // A chord adds one entry per note: each note is scored on its own.
       expected = [];
@@ -113,9 +135,14 @@ export function createTempoMode(score, keyboard, onChange) {
       keyboard.setTargets(timeline[0]?.notes ?? []);
 
       // The first note is due after the count-in.
-      songStart = performance.now() / 1000 + COUNT_IN_BEATS * beatLength;
+      songStart = performance.now() / 1000 + countIn * beatLength;
       phase = 'count-in';
       frameRequest = requestAnimationFrame(tick);
+    },
+
+    // A new song was loaded: forget the old one's timeline.
+    songChanged() {
+      songSteps = null;
     },
 
     stop() {
