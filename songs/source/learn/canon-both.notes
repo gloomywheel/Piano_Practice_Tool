@@ -1,0 +1,45 @@
+# Pachelbel's Canon, simplified and moved from D to C. The bass line repeats every 4 bars
+# while the tune above it changes: first long notes, then the second line, then quarter notes.
+title: Pachelbel's Canon (simplified, in C)
+key: 0
+time: 4/4
+tempo: 70
+bar 1
+  rh1: E5:h D5:h
+  lh1: C3:h G2:h
+bar 2
+  rh1: C5:h B4:h
+  lh1: A2:h E2:h
+bar 3
+  rh1: A4:h G4:h
+  lh1: F2:h C2:h
+bar 4
+  rh1: A4:h B4:h
+  lh1: F2:h G2:h
+bar 5
+  rh1: C5:h B4:h
+  lh1: C3:h G2:h
+bar 6
+  rh1: A4:h G4:h
+  lh1: A2:h E2:h
+bar 7
+  rh1: F4:h E4:h
+  lh1: F2:h C2:h
+bar 8
+  rh1: F4:h D4:h
+  lh1: F2:h G2:h
+bar 9
+  rh1: C4:q E4:q G4:q F4:q
+  lh1: C3:h G2:h
+bar 10
+  rh1: E4:q C4:q E4:q D4:q
+  lh1: A2:h E2:h
+bar 11
+  rh1: C4:q A3:q C4:q G4:q
+  lh1: F2:h C2:h
+bar 12
+  rh1: F4:q A4:q G4:q F4:q
+  lh1: F2:h G2:h
+bar 13
+  rh1: E4+G4+C5:w
+  lh1: C3:w

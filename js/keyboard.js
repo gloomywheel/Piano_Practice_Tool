@@ -44,6 +44,15 @@ export function createKeyboard(container) {
     keyElements.set(note, key);
   }
 
+  let targets = [];          // the keys to play next
+  let targetsVisible = true; // false = don't colour them (see setTargetsVisible)
+
+  function drawTargets() {
+    for (const key of keyElements.values()) key.classList.remove('target');
+    if (!targetsVisible) return;
+    for (const note of targets) keyElements.get(note)?.classList.add('target');
+  }
+
   // These are the only things the rest of the app can do with the keyboard.
   return {
     press(note) {
@@ -59,8 +68,13 @@ export function createKeyboard(container) {
     },
     // Highlight the keys to play next. Clears the old highlights first.
     setTargets(notes) {
-      for (const key of keyElements.values()) key.classList.remove('target');
-      for (const note of notes) keyElements.get(note)?.classList.add('target');
+      targets = notes;
+      drawTargets();
+    },
+    // Lessons hide the highlights (they would give the answer away) until you ask for a hint.
+    setTargetsVisible(visible) {
+      targetsVisible = visible;
+      drawTargets();
     },
   };
 }

@@ -1,0 +1,53 @@
+# Ode to Joy with both hands: the left hand plays C and G (its C position) under the tune.
+title: Ode to Joy (both hands)
+key: 0
+time: 4/4
+tempo: 100
+bar 1
+  rh1: E4:q E4:q F4:q G4:q
+  lh1: C3:w
+bar 2
+  rh1: G4:q F4:q E4:q D4:q
+  lh1: G2:w
+bar 3
+  rh1: C4:q C4:q D4:q E4:q
+  lh1: C3:w
+bar 4
+  rh1: E4:q. D4:e D4:h
+  lh1: G2:w
+bar 5
+  rh1: E4:q E4:q F4:q G4:q
+  lh1: C3:w
+bar 6
+  rh1: G4:q F4:q E4:q D4:q
+  lh1: G2:w
+bar 7
+  rh1: C4:q C4:q D4:q E4:q
+  lh1: C3:w
+bar 8
+  rh1: D4:q. C4:e C4:h
+  lh1: G2:h C3:h
+bar 9
+  rh1: D4:q D4:q E4:q C4:q
+  lh1: G2:h C3:h
+bar 10
+  rh1: D4:q E4:e F4:e E4:q C4:q
+  lh1: G2:h C3:h
+bar 11
+  rh1: D4:q E4:e F4:e E4:q D4:q
+  lh1: G2:w
+bar 12
+  rh1: C4:q D4:q G3:h
+  lh1: C3:h G2:h
+bar 13
+  rh1: E4:q E4:q F4:q G4:q
+  lh1: C3:w
+bar 14
+  rh1: G4:q F4:q E4:q D4:q
+  lh1: G2:w
+bar 15
+  rh1: C4:q C4:q D4:q E4:q
+  lh1: C3:w
+bar 16
+  rh1: D4:q. C4:e C4:h
+  lh1: G2:h C3:h

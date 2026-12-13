@@ -6,6 +6,14 @@ These are short text versions of songs. The script `tools/notes_to_musicxml.py` 
 python3 tools/notes_to_musicxml.py songs/source/obaachan.notes songs/obaachan.musicxml
 ```
 
+The songs for the Learn lessons are in `songs/source/learn/` and go to `songs/learn/`, for example:
+
+```
+python3 tools/notes_to_musicxml.py songs/source/learn/minuet-rh.notes songs/learn/minuet-rh.musicxml
+```
+
+They're listed as lessons in `js/learn/curriculum.js`.
+
 After converting, refresh the app with **Ctrl+Shift+R**. A plain refresh may show the old version, because the browser keeps a copy.
 
 ## Header
@@ -17,6 +25,7 @@ time: 4/4
 tempo: 115
 clef1: G       # right-hand staff: G = treble, F = bass
 clef2: F       # left-hand staff
+staves: 1      # optional: one staff only (a one-hand piece). Write its notes in rh1, and set clef1 (F for a left-hand piece).
 ```
 
 ## Bars

@@ -1,0 +1,36 @@
+# Gymnopedie No. 1 (Satie), the opening, simplified.
+# Key of D: F and C are sharp. The left hand rocks between a low note and a soft chord.
+title: Gymnopédie No. 1 (opening)
+key: 2
+time: 3/4
+tempo: 72
+bar 1
+  rh1: r:h.
+  lh1: G2:q B3+D4+F4:h
+bar 2
+  rh1: r:h.
+  lh1: D2:q A3+C4+F4:h
+bar 3
+  rh1: r:h.
+  lh1: G2:q B3+D4+F4:h
+bar 4
+  rh1: r:h.
+  lh1: D2:q A3+C4+F4:h
+bar 5
+  rh1: r:q F5:q A5:q
+  lh1: G2:q B3+D4+F4:h
+bar 6
+  rh1: G5:q F5:q C5:q
+  lh1: D2:q A3+C4+F4:h
+bar 7
+  rh1: B4:q C5:q D5:q
+  lh1: G2:q B3+D4+F4:h
+bar 8
+  rh1: A4:h.
+  lh1: D2:q A3+C4+F4:h
+bar 9
+  rh1: F4:h.~
+  lh1: G2:q B3+D4+F4:h
+bar 10
+  rh1: F4:h.
+  lh1: D2:q A3+C4+F4:h

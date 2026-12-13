@@ -1,0 +1,40 @@
+# Minuet in G (Petzold, from Bach's Notebook for Anna Magdalena), right hand only.
+# Key of G: one sharp, so every F is F sharp. Written "F" here, as printed.
+title: Minuet in G (right hand)
+key: 1
+time: 3/4
+tempo: 100
+staves: 1
+clef1: G
+bar 1
+  rh1: D5:q G4:e A4:e B4:e C5:e
+bar 2
+  rh1: D5:q G4:q G4:q
+bar 3
+  rh1: E5:q C5:e D5:e E5:e F5:e
+bar 4
+  rh1: G5:q G4:q G4:q
+bar 5
+  rh1: C5:q D5:e C5:e B4:e A4:e
+bar 6
+  rh1: B4:q C5:e B4:e A4:e G4:e
+bar 7
+  rh1: F4:q G4:e A4:e B4:e G4:e
+bar 8
+  rh1: A4:h.
+bar 9
+  rh1: D5:q G4:e A4:e B4:e C5:e
+bar 10
+  rh1: D5:q G4:q G4:q
+bar 11
+  rh1: E5:q C5:e D5:e E5:e F5:e
+bar 12
+  rh1: G5:q G4:q G4:q
+bar 13
+  rh1: C5:q D5:e C5:e B4:e A4:e
+bar 14
+  rh1: B4:q C5:e B4:e A4:e G4:e
+bar 15
+  rh1: A4:q B4:e A4:e G4:e F4:e
+bar 16
+  rh1: G4:h.

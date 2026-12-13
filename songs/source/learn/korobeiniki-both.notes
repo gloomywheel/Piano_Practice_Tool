@@ -1,0 +1,29 @@
+# Korobeiniki (the Tetris theme) with a bouncing left hand: low note, then the same note an octave up.
+title: Korobeiniki (the Tetris theme), both hands
+key: 0
+time: 4/4
+tempo: 120
+bar 1
+  rh1: E5:q B4:e C5:e D5:q C5:e B4:e
+  lh1: E2:h E3:h
+bar 2
+  rh1: A4:q A4:e C5:e E5:q D5:e C5:e
+  lh1: A2:h A3:h
+bar 3
+  rh1: B4:q. C5:e D5:q E5:q
+  lh1: E2:h E3:h
+bar 4
+  rh1: C5:q A4:q A4:h
+  lh1: A2:h A3:h
+bar 5
+  rh1: D5:q. F5:e A5:q G5:e F5:e
+  lh1: D2:h D3:h
+bar 6
+  rh1: E5:q. C5:e E5:q D5:e C5:e
+  lh1: C2:h C3:h
+bar 7
+  rh1: B4:q B4:e C5:e D5:q E5:q
+  lh1: E2:h E3:h
+bar 8
+  rh1: C5:q A4:q A4:h
+  lh1: A2:h A3:h

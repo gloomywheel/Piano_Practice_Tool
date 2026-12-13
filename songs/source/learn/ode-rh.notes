@@ -1,0 +1,39 @@
+# Ode to Joy (Beethoven, 9th Symphony), right hand only. Stays around middle C.
+title: Ode to Joy (right hand)
+key: 0
+time: 4/4
+tempo: 100
+staves: 1
+clef1: G
+bar 1
+  rh1: E4:q E4:q F4:q G4:q
+bar 2
+  rh1: G4:q F4:q E4:q D4:q
+bar 3
+  rh1: C4:q C4:q D4:q E4:q
+bar 4
+  rh1: E4:q. D4:e D4:h
+bar 5
+  rh1: E4:q E4:q F4:q G4:q
+bar 6
+  rh1: G4:q F4:q E4:q D4:q
+bar 7
+  rh1: C4:q C4:q D4:q E4:q
+bar 8
+  rh1: D4:q. C4:e C4:h
+bar 9
+  rh1: D4:q D4:q E4:q C4:q
+bar 10
+  rh1: D4:q E4:e F4:e E4:q C4:q
+bar 11
+  rh1: D4:q E4:e F4:e E4:q D4:q
+bar 12
+  rh1: C4:q D4:q G3:h
+bar 13
+  rh1: E4:q E4:q F4:q G4:q
+bar 14
+  rh1: G4:q F4:q E4:q D4:q
+bar 15
+  rh1: C4:q C4:q D4:q E4:q
+bar 16
+  rh1: D4:q. C4:e C4:h

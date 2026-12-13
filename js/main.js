@@ -8,6 +8,8 @@ import { createTempoMode } from './tempo-mode.js';
 import { noteName } from './notes.js';
 import { createEditor } from './edit.js';
 import { canSaveFiles, openSongFile, getSaveHandle, saveSongFile } from './song-file.js';
+import { createProgress } from './progress.js';
+import { createLearn } from './learn/lesson-panel.js';
 
 const $ = (id) => document.getElementById(id); // short way to write document.getElementById
 
@@ -15,6 +17,14 @@ const keyboard = createKeyboard($('keyboard'));
 const score = createScore($('score'));
 const waitMode = createWaitMode(score, keyboard, updateToolbar);
 const tempoMode = createTempoMode(score, keyboard, updateToolbar);
+const progress = createProgress(); // remembers lessons, best scores and practice time between visits
+const learn = createLearn({
+  panel: $('learn-panel'),
+  progress,
+  keyboard,
+  openSong: openLessonSong,
+  onChange: updateToolbar,
+});
 
 let songLoaded = false;
 let mode = 'wait'; // 'wait' or 'tempo'
@@ -44,13 +54,26 @@ function updateToolbar() {
   $('start-button').hidden = tempoRunning;
   $('back-button').hidden = mode !== 'wait';
   $('next-button').hidden = mode !== 'wait';
+  $('segment-button').hidden = false; // (lesson drills hide it, below)
   $('segment-button').textContent = picking ? 'Cancel' : segment ? '✕ Segment off' : 'Segment';
   $('segment-button').classList.toggle('active', Boolean(picking || segment));
-  $('edit-button').hidden = mode !== 'wait';
+  $('edit-button').hidden = mode !== 'wait' || learn.song; // lesson songs aren't for editing
   $('edit-button').textContent = editing ? 'Cancel edit' : '✎ Edit note';
   $('edit-button').classList.toggle('active', editing);
   $('undo-button').hidden = mode !== 'wait' || undoHistory.length === 0;
   $('edit-info').textContent = editMessage;
+  // Drills have a Hint button; song lessons have a Show keys / Hide keys switch in the same place.
+  $('hint-button').hidden = !learn.active && !learn.song;
+  $('hint-button').textContent = learn.active ? '💡 Hint' : learn.keysShown ? '🙈 Hide keys' : '👁 Show keys';
+
+  // During a lesson drill, hide the buttons that would jump around or change the music.
+  if (learn.active) {
+    for (const id of ['back-button', 'next-button', 'segment-button', 'edit-button', 'undo-button']) $(id).hidden = true;
+    $('target-info').textContent = learn.message;
+    $('score-info').innerHTML = learn.scoreHtml;
+    $('segment-info').textContent = '';
+    return;
+  }
 
   if (!songLoaded) {
     $('target-info').textContent = 'Open a song or pick an example to begin.';
@@ -83,7 +106,10 @@ function updateToolbar() {
     $('score-info').innerHTML = `<span class="good">✓ ${correct}</span> <span class="bad">✗ ${wrong}</span>`;
     $('target-info').textContent = waitMode.finished
       ? '🎉 Finished! Press Start to play again.'
-      : 'Play: ' + waitMode.remainingTargets.map(noteName).join(' + ');
+      : learn.answersHidden
+        ? learn.songInfo // song lessons: read it from the music, not from here
+        : 'Play: ' + waitMode.remainingTargets.map(noteName).join(' + ');
+    learn.waitUpdate(waitMode.finished, waitMode.stats, { segment: Boolean(segment), laps: waitMode.laps });
     return;
   }
 
@@ -94,6 +120,18 @@ function updateToolbar() {
     `<span class="bad">✗ ${missed} missed, ${extra} wrong</span>`;
 
   const percent = Math.round((100 * hit) / Math.max(total, 1));
+
+  // Rhythm lessons: a reminder of what to do, and the result when a run ends.
+  if (learn.rhythm) {
+    $('segment-button').hidden = true;
+    $('segment-info').textContent = learn.rhythmInfo;
+  }
+  if (learn.rhythm || learn.song) {
+    learn.tempoUpdate(tempoMode.phase, tempoMode.stats, {
+      bpm: Number($('bpm-slider').value),
+      segment: Boolean(segment),
+    });
+  }
 
   // Each time a run through the segment ends, remember how it went.
   if (tempoMode.phase === 'done' && segment && !runRecorded) {
@@ -117,7 +155,9 @@ function updateToolbar() {
 
 function handleNoteOn(note, timeStamp) {
   keyboard.press(note);
-  $('last-note').textContent = `You played: ${noteName(note)}`;
+  progress.notePlayed(); // counts towards today's practice time
+  // In a lesson drill, the note you played isn't shown (seeing "You played: E4" would tell you the answer).
+  $('last-note').textContent = learn.answersHidden ? '' : `You played: ${noteName(note)}`;
   if (!songLoaded) return;
 
   // After pressing Edit, this key changes the music instead of being checked.
@@ -132,6 +172,7 @@ function handleNoteOn(note, timeStamp) {
     ? waitMode.noteOn(note)
     : tempoMode.noteOn(note, timeStamp);
   if (result) keyboard.markResult(note, result);
+  learn.noteResult(result); // only does anything during a lesson drill
 }
 
 function handleNoteOff(note) {
@@ -166,6 +207,7 @@ function prepareMode() {
 }
 
 $('mode-select').addEventListener('change', (event) => {
+  if (!learn.song) learn.stop(); // a song lesson carries on in the other mode
   mode = event.target.value;
   event.target.blur();
   prepareMode();
@@ -182,6 +224,11 @@ $('bpm-slider').addEventListener('change', (event) => event.target.blur());
 // ourselves (instead of letting OSMD do it), because the editor needs the text too.
 // .mxl files are zipped, so those go to OSMD as they are and can't be edited.
 async function readSong(fileOrUrl) {
+  // A song made by the app itself (a lesson drill): { name, text }.
+  // (A File also has a "text", but it's a method, so check it's an actual string.)
+  if (typeof fileOrUrl?.text === 'string') {
+    return { name: fileOrUrl.name, data: fileOrUrl.text, text: fileOrUrl.text };
+  }
   const name = fileOrUrl instanceof File ? fileOrUrl.name : fileOrUrl.split('/').pop();
   if (name.toLowerCase().endsWith('.mxl')) return { name, data: fileOrUrl, text: null };
   if (fileOrUrl instanceof File) {
@@ -196,7 +243,9 @@ async function readSong(fileOrUrl) {
 }
 
 // "handle" is only given when the song was opened with Chrome's file picker (see song-file.js).
-async function loadSong(fileOrUrl, handle = null) {
+// "fromLesson" = the Learn menu is opening one of its own lessons (so don't end the lesson).
+async function loadSong(fileOrUrl, handle = null, { fromLesson = false } = {}) {
+  if (!fromLesson) learn.stop();
   tempoMode.stop();
   tempoMode.songChanged();
   segment = null;
@@ -242,6 +291,32 @@ $('file-input').addEventListener('change', (event) => {
   if (file) loadSong(file);
   event.target.value = ''; // so picking the same file again still triggers "change"
 });
+
+// The Learn menu opens its lessons through this.
+// Drills use wait mode; rhythm lessons use tempo mode at the lesson's speed.
+// "bars" ([first, last], optional) sets those bars as a segment, for lessons on one section of a song.
+async function openLessonSong(source, { mode: lessonMode = 'wait', bpm = null, bars = null } = {}) {
+  mode = lessonMode;
+  $('mode-select').value = lessonMode;
+  if (bpm) {
+    $('bpm-slider').value = bpm;
+    $('bpm-label').textContent = `${bpm} BPM`;
+  }
+  await loadSong(source, null, { fromLesson: true });
+  if (bars && songLoaded) {
+    const first = score.barByNumber(bars[0]);
+    const last = score.barByNumber(bars[1]);
+    if (first && last) {
+      segment = { from: first.start, to: last.end, firstBar: bars[0], lastBar: bars[1] };
+      runs = [];
+      score.highlight(segment);
+      prepareMode();
+    }
+  }
+}
+
+$('learn-button').addEventListener('click', () => learn.showMenu());
+$('hint-button').addEventListener('click', () => (learn.active ? learn.hint() : learn.toggleKeys()));
 
 // ---------- Editing notes ----------
 
@@ -342,6 +417,7 @@ function startTempo(countIn) {
 }
 
 $('start-button').addEventListener('click', () => {
+  if (learn.active) return learn.retry(); // in a drill, Start = start again with new notes
   if (!songLoaded || picking) return;
   if (mode === 'wait') waitMode.start();
   else startTempo(4);
@@ -393,7 +469,8 @@ $('back-button').addEventListener('click', () => {
 //   - otherwise, a note in the music: move the cursor there. Wait mode carries on from that note;
 //     tempo mode starts from there next time you press Start.
 document.addEventListener('click', (event) => {
-  if (!songLoaded || event.target.closest('.toolbar')) return;
+  if (!songLoaded || event.target.closest('.toolbar') || event.target.closest('#learn-panel')) return;
+  if (learn.active) return; // no jumping around during a drill
 
   if (mode === 'tempo' && segment && tempoMode.phase === 'done') {
     startTempo(3);
@@ -422,7 +499,7 @@ document.addEventListener('click', (event) => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (!songLoaded || mode !== 'wait') return;
+  if (!songLoaded || mode !== 'wait' || learn.active) return;
   if (event.code === 'ArrowRight') waitMode.skipForward();
   if (event.code === 'ArrowLeft') waitMode.skipBack();
 });

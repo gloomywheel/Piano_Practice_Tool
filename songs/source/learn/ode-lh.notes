@@ -1,0 +1,39 @@
+# Ode to Joy, played by the left hand an octave lower: bass clef reading practice.
+title: Ode to Joy in the bass (left hand)
+key: 0
+time: 4/4
+tempo: 90
+staves: 1
+clef1: F
+bar 1
+  rh1: E3:q E3:q F3:q G3:q
+bar 2
+  rh1: G3:q F3:q E3:q D3:q
+bar 3
+  rh1: C3:q C3:q D3:q E3:q
+bar 4
+  rh1: E3:q. D3:e D3:h
+bar 5
+  rh1: E3:q E3:q F3:q G3:q
+bar 6
+  rh1: G3:q F3:q E3:q D3:q
+bar 7
+  rh1: C3:q C3:q D3:q E3:q
+bar 8
+  rh1: D3:q. C3:e C3:h
+bar 9
+  rh1: D3:q D3:q E3:q C3:q
+bar 10
+  rh1: D3:q E3:e F3:e E3:q C3:q
+bar 11
+  rh1: D3:q E3:e F3:e E3:q D3:q
+bar 12
+  rh1: C3:q D3:q G2:h
+bar 13
+  rh1: E3:q E3:q F3:q G3:q
+bar 14
+  rh1: G3:q F3:q E3:q D3:q
+bar 15
+  rh1: C3:q C3:q D3:q E3:q
+bar 16
+  rh1: D3:q. C3:e C3:h

@@ -10,6 +10,7 @@
   <section id="top">
     <!-- Row 1: controls -->
     <div class="toolbar">
+      <button id="learn-button" title="Lessons for learning to read music">🎓 Learn</button>
       <label class="button" id="open-button">
         Open song…
         <input type="file" id="file-input" accept=".musicxml,.xml,.mxl" hidden>
@@ -38,6 +39,7 @@
       <button id="segment-button" title="Practise only some bars, over and over">Segment</button>
       <button id="edit-button" title="Then press a key: removes it from this step if it's there, adds it if not">✎ Edit note</button>
       <button id="undo-button" hidden>↶ Undo edit</button>
+      <button id="hint-button" hidden title="Show which key it is (this note won't count as right)">💡 Hint</button>
     </div>
 
     <!-- Row 2: information -->
@@ -59,6 +61,9 @@
       <p class="placeholder">Open a MusicXML file (.musicxml or .mxl), or try the example.</p>
     </div>
   </section>
+
+  <!-- The Learn menu. It sits on top of everything; js/learn/lesson-panel.js fills it in. -->
+  <div id="learn-panel" hidden></div>
 
   <!-- OSMD (version 1.9.9), saved in lib/ so the app works without internet.
        It must load before our own code, which uses it. -->

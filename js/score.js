@@ -8,6 +8,7 @@ export function createScore(container) {
     autoResize: false,    // we redraw ourselves when the window size changes (see below)
     drawTitle: true,
     followCursor: true,   // scroll the music so the cursor stays visible
+    autoBeam: true,       // join eighth and sixteenth notes with beams, as printed music does
   });
 
   // A MusicXML file is plain text. An .mxl file is a zip file with the XML inside.
@@ -205,6 +206,14 @@ export function createScore(container) {
     // (edit.js uses this to line up the notes in the file with the cursor.)
     measureStarts() {
       return osmd.Sheet.SourceMeasures.map((bar) => bar.AbsoluteTimestamp.RealValue);
+    },
+
+    // A bar found by its printed number: { number, start, end } (in whole notes), or null.
+    barByNumber(number) {
+      const bar = osmd.Sheet.SourceMeasures.find((b) => b.MeasureNumber === number);
+      if (!bar) return null;
+      const start = bar.AbsoluteTimestamp.RealValue;
+      return { number, start, end: start + bar.Duration.RealValue };
     },
 
     // The bar number the cursor is in, as printed in the music.

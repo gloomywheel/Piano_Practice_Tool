@@ -1,0 +1,54 @@
+# Greensleeves (traditional English), with one bass note per bar.
+# A minor: no key signature, but G sharp and F sharp are written in where they happen.
+title: Greensleeves (both hands)
+key: 0
+time: 3/4
+tempo: 90
+bar 1
+  rh1: r:h A4:q
+  lh1: r:h.
+bar 2
+  rh1: C5:h D5:q
+  lh1: A2:h.
+bar 3
+  rh1: E5:q. F5:e E5:q
+  lh1: C3:h.
+bar 4
+  rh1: D5:h B4:q
+  lh1: G2:h.
+bar 5
+  rh1: G4:q. A4:e B4:q
+  lh1: E2:h.
+bar 6
+  rh1: C5:h A4:q
+  lh1: A2:h.
+bar 7
+  rh1: A4:q. G#4:e A4:q
+  lh1: A2:h.
+bar 8
+  rh1: B4:h G#4:q
+  lh1: E2:h.
+bar 9
+  rh1: E4:h A4:q
+  lh1: A2:h.
+bar 10
+  rh1: C5:h D5:q
+  lh1: A2:h.
+bar 11
+  rh1: E5:q. F5:e E5:q
+  lh1: C3:h.
+bar 12
+  rh1: D5:h B4:q
+  lh1: G2:h.
+bar 13
+  rh1: G4:q. A4:e B4:q
+  lh1: E2:h.
+bar 14
+  rh1: C5:q. B4:e A4:q
+  lh1: A2:h.
+bar 15
+  rh1: G#4:q. F#4:e G#4:q
+  lh1: E2:h.
+bar 16
+  rh1: A4:h.
+  lh1: A2:h.

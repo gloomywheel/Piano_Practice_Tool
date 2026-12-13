@@ -49,12 +49,14 @@ def key_alters(fifths):
 
 
 def parse_file(path):
-    song = {'title': 'Untitled', 'key': 0, 'time': '4/4', 'tempo': None,
+    song = {'title': 'Untitled', 'key': 0, 'time': '4/4', 'tempo': None, 'staves': 2,
             'clef1': 'G', 'clef2': 'F', 'bars': []}
     bar = None
     with open(path, encoding='utf-8') as f:
         for line_number, raw in enumerate(f, 1):
-            line = raw.split('#', 1)[0].strip()  # "#" starts a comment
+            # "#" starts a comment, but only at the start of a line or after a space,
+            # so sharps like "F#4" still work.
+            line = re.sub(r'(^|\s)#.*', '', raw).strip()
             if not line:
                 continue
             if line.startswith('bar '):
@@ -71,7 +73,7 @@ def parse_file(path):
                 bar['voices'][name] = (notes.split(), line_number)
             elif ':' in line:
                 name, value = (s.strip() for s in line.split(':', 1))
-                song[name] = int(value) if name in ('key', 'tempo') else value
+                song[name] = int(value) if name in ('key', 'tempo', 'staves') else value
             else:
                 sys.exit(f'Line {line_number}: I don\'t understand "{line}"')
     return song
@@ -194,6 +196,13 @@ def tempo_xml(bpm):
 
 def convert(song):
     key = key_alters(song['key'])
+    # "staves: 1" = a single staff (a one-hand piece). Its notes go in rh1/rh2, and clef1 sets its clef.
+    one_staff = song['staves'] == 1
+    if one_staff:
+        for bar in song['bars']:
+            for name, (tokens, line_number) in bar['voices'].items():
+                if name.startswith('lh'):
+                    sys.exit(f'Line {line_number}: "{name}" in a one-staff song (use rh1/rh2)')
     beats, beat_type = (int(n) for n in song['time'].split('/'))
     bar_length = Fraction(beats * 4, beat_type)  # in quarter notes
     ties = {name: set() for name in VOICES}
@@ -218,8 +227,9 @@ def convert(song):
                 f'<attributes><divisions>{divisions}</divisions>'
                 f'<key><fifths>{song["key"]}</fifths></key>'
                 f'<time><beats>{beats}</beats><beat-type>{beat_type}</beat-type></time>'
-                f'<staves>2</staves>'
-                f'{clef_xml(1, song["clef1"])}{clef_xml(2, song["clef2"])}</attributes>')
+                + (clef_xml(1, song['clef1']) if one_staff else
+                   f'<staves>2</staves>{clef_xml(1, song["clef1"])}{clef_xml(2, song["clef2"])}')
+                + '</attributes>')
             if song['tempo']:
                 out.append(tempo_xml(song['tempo']))
         clef_changes = ''.join(clef_xml(n, options[f'clef{n}']) for n in (1, 2) if f'clef{n}' in options)

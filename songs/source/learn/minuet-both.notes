@@ -1,0 +1,54 @@
+# Minuet in G (Petzold), simplified: the left hand holds one bass note per bar.
+# Key of G: every F is F sharp.
+title: Minuet in G (both hands)
+key: 1
+time: 3/4
+tempo: 100
+bar 1
+  rh1: D5:q G4:e A4:e B4:e C5:e
+  lh1: G3:h.
+bar 2
+  rh1: D5:q G4:q G4:q
+  lh1: B2:h.
+bar 3
+  rh1: E5:q C5:e D5:e E5:e F5:e
+  lh1: C3:h.
+bar 4
+  rh1: G5:q G4:q G4:q
+  lh1: B2:h.
+bar 5
+  rh1: C5:q D5:e C5:e B4:e A4:e
+  lh1: A2:h.
+bar 6
+  rh1: B4:q C5:e B4:e A4:e G4:e
+  lh1: G2:h.
+bar 7
+  rh1: F4:q G4:e A4:e B4:e G4:e
+  lh1: D3:h.
+bar 8
+  rh1: A4:h.
+  lh1: D3:h.
+bar 9
+  rh1: D5:q G4:e A4:e B4:e C5:e
+  lh1: G3:h.
+bar 10
+  rh1: D5:q G4:q G4:q
+  lh1: B2:h.
+bar 11
+  rh1: E5:q C5:e D5:e E5:e F5:e
+  lh1: C3:h.
+bar 12
+  rh1: G5:q G4:q G4:q
+  lh1: B2:h.
+bar 13
+  rh1: C5:q D5:e C5:e B4:e A4:e
+  lh1: A2:h.
+bar 14
+  rh1: B4:q C5:e B4:e A4:e G4:e
+  lh1: G2:h.
+bar 15
+  rh1: A4:q B4:e A4:e G4:e F4:e
+  lh1: D3:h.
+bar 16
+  rh1: G4:h.
+  lh1: G2:h.

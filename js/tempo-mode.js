@@ -143,6 +143,7 @@ export function createTempoMode(score, keyboard, onChange) {
     // A new song was loaded: forget the old one's timeline.
     songChanged() {
       songSteps = null;
+      stats = { hit: 0, missed: 0, extra: 0, total: 0 }; // the old song's score doesn't apply any more
     },
 
     stop() {

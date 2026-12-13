@@ -1,0 +1,535 @@
+// curriculum.js — the list of lessons in the Learn menu, in the order you take them.
+//
+// Every lesson has:
+//   id:    a fixed name, used to remember your progress (don't change it once you've used it)
+//   kind:  'card' (an explanation), 'drill' (name-the-note practice) or 'rhythm' (play in time)
+//   title: shown in the menu
+//   tip:   one line under the title in the menu
+//
+// Cards also have:
+//   body:    paragraphs of text (simple HTML: <b> for bold)
+//   example: music drawn under the text, either
+//              { clef, notes, labels }  (whole notes with words under them), or
+//              { rhythm, time }          (a rhythm, see rhythm-xml.js, with the counting under it)
+//   after:   (optional) paragraphs under the example
+//
+// Drills also have:
+//   clef:     'treble', 'bass' or 'grand' (both staves)
+//   notes:    the notes the drill can pick from
+//   count:    how many notes in one go
+//   passMark: % of notes you need right first time (without a hint) to tick the lesson
+//
+// Song lessons also have:
+//   file:     the song (made from songs/source/learn/*.notes with tools/notes_to_musicxml.py)
+//   passMark: % of notes right in a wait-mode play-through (keys hidden) to tick the lesson,
+//             and % on time for a tempo-mode run to count as your best speed
+//
+// Rhythm lessons also have:
+//   pattern:  the rhythm (see rhythm-xml.js), e.g. "q q h | w"
+//   time:     time signature, [4, 4] if left out
+//   bpm:      the speed (beats per minute) the lesson starts at
+//   counts:   write the counting under the notes
+//   note:     the key to play for every note
+//   passMark: % of notes on time to tick the lesson
+
+const DRILL = { kind: 'drill', count: 12, passMark: 90 };
+const SONG = { kind: 'song', passMark: 90 };
+const RHYTHM = { kind: 'rhythm', time: [4, 4], bpm: 60, counts: true, note: 'G4', passMark: 80 };
+
+export const UNITS = [
+  {
+    id: 'treble',
+    title: 'Unit 1 · Treble clef refresher',
+    lessons: [
+      {
+        kind: 'card', id: 'card-staff',
+        title: 'How the staff works',
+        tip: 'Five lines, four spaces, and notes that climb like the keys do.',
+        body: [
+          'Music is written on a <b>staff</b>: five lines with four spaces between them. ' +
+            'The higher a note sits on the staff, the higher it is on the piano (further to the right).',
+          'Notes take turns: <b>line, space, line, space</b>. Each step up the staff is the next <b>white key</b> up. ' +
+            'The letters go A B C D E F G, then start again at A.',
+          'The swirly sign at the start is the <b>treble clef</b> (also called the G clef). ' +
+            'It\'s used for higher notes, usually played by your <b>right hand</b>.',
+        ],
+        example: {
+          clef: 'treble',
+          notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+          labels: ['middle C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'],
+        },
+        after: ['Middle C needs a little line of its own below the staff. You\'ll practise these first five (C to G) in the next lesson.'],
+      },
+      {
+        ...DRILL, id: 'treble-c-position', clef: 'treble',
+        title: 'Middle C to G',
+        tip: 'Middle C sits on its own little line just below the staff. Each step up is the next line or space.',
+        notes: ['C4', 'D4', 'E4', 'F4', 'G4'],
+      },
+      {
+        ...SONG, id: 'song-ode-rh', file: 'songs/learn/ode-rh.musicxml',
+        title: 'Song: Ode to Joy (right hand)',
+        tip: 'Beethoven. Almost all in the five notes you just learned, plus one low G.',
+      },
+      {
+        ...SONG, id: 'song-twinkle-rh', file: 'songs/learn/twinkle-rh.musicxml',
+        title: 'Song: Twinkle Twinkle Little Star',
+        tip: 'Middle C up to A. Watch for the jump from C to G.',
+      },
+      {
+        ...DRILL, id: 'treble-lines', clef: 'treble',
+        title: 'The five lines: E G B D F',
+        tip: 'Bottom to top: Every Good Boy Does Fine.',
+        notes: ['E4', 'G4', 'B4', 'D5', 'F5'],
+      },
+      {
+        ...DRILL, id: 'treble-spaces', clef: 'treble',
+        title: 'The four spaces: F A C E',
+        tip: 'Bottom to top, the spaces spell FACE.',
+        notes: ['F4', 'A4', 'C5', 'E5'],
+      },
+      {
+        kind: 'card', id: 'card-treble-landmarks',
+        title: 'Landmark notes',
+        tip: "Don't count from the bottom every time: jump to a landmark and step from there.",
+        body: [
+          'Good readers don\'t count up every line. They know a few <b>landmark notes</b> by heart, ' +
+            'and work out the rest by stepping up or down from the nearest one.',
+          'Treble landmarks: <b>middle C</b> (one line below the staff), <b>G</b> (the 2nd line, where the clef curls round), ' +
+            '<b>C</b> (the 3rd space) and <b>high C</b> (two lines above the staff).',
+        ],
+        example: {
+          clef: 'treble',
+          notes: ['C4', 'G4', 'C5', 'C6'],
+          labels: ['middle C', 'G', 'C', 'high C'],
+        },
+        after: ['Example: a note one step above the 3rd space is on the 4th line, so it\'s one letter after C: <b>D</b>.'],
+      },
+      {
+        ...DRILL, id: 'treble-staff', clef: 'treble',
+        title: 'The whole treble staff',
+        tip: 'Find a landmark first (G on the second line, where the clef curls), then count from it.',
+        notes: ['D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'],
+      },
+      {
+        kind: 'card', id: 'card-ledger',
+        title: 'Ledger lines: notes above the staff',
+        tip: 'Extra short lines for notes that go off the top (or bottom) of the staff.',
+        body: [
+          'When notes go higher than the staff, short extra lines are drawn just for them. ' +
+            'These are <b>ledger lines</b>. Count them exactly like staff lines: line, space, line, space.',
+          'Above the treble staff: <b>G</b> sits on top of the staff, <b>A</b> is on the first ledger line, ' +
+            '<b>B</b> sits above it, and <b>high C</b> is on the second ledger line.',
+        ],
+        example: {
+          clef: 'treble',
+          notes: ['F5', 'G5', 'A5', 'B5', 'C6', 'D6', 'E6'],
+          labels: ['F', 'G', 'A', 'B', 'high C', 'D', 'E'],
+        },
+        after: ['Tip: count the ledger lines. One line = A, two lines = C, three lines = E.'],
+      },
+      {
+        ...DRILL, id: 'treble-high', clef: 'treble',
+        title: 'High notes above the staff',
+        tip: 'G sits just above the top line. Then A on the first ledger line, B above it, C on the second ledger line.',
+        notes: ['F5', 'G5', 'A5', 'B5', 'C6'],
+      },
+      {
+        ...DRILL, id: 'treble-higher', clef: 'treble',
+        title: 'Higher still: up to E6',
+        tip: 'High C is two ledger lines up. Count lines and spaces from there: D above it, E on the third line.',
+        notes: ['A5', 'B5', 'C6', 'D6', 'E6'],
+      },
+      {
+        ...SONG, id: 'song-korobeiniki-rh', file: 'songs/learn/korobeiniki-rh.musicxml',
+        title: 'Song: Korobeiniki, the Tetris theme (right hand)',
+        tip: 'A Russian folk song, famous from Tetris. Climbs up to high A.',
+      },
+      {
+        ...DRILL, id: 'treble-mixed', clef: 'treble',
+        title: 'Treble review: middle C to high C',
+        tip: 'Landmarks: middle C (one line below), G (second line), C (third space), high C (two lines above).',
+        notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'B5', 'C6'],
+      },
+      {
+        kind: 'card', id: 'card-key-signatures',
+        title: 'Sharps, flats and key signatures',
+        tip: 'The sharps or flats after the clef apply to the whole piece.',
+        body: [
+          'A <b>sharp</b> (♯) means: play the very next key up, usually the black key just to the right. ' +
+            'A <b>flat</b> (♭) means the next key down. A <b>natural</b> (♮) cancels them.',
+          'A sharp or flat written next to a note lasts until the end of that bar.',
+          'A <b>key signature</b> is a group of sharps or flats right after the clef, at the start of every line. ' +
+            'They apply to <b>every</b> note with that letter, in every octave, all the way through, ' +
+            'so you have to remember them. Below is the key of <b>G</b>: one sharp, on the F line, so every F is F♯.',
+        ],
+        example: {
+          clef: 'treble', fifths: 1,
+          notes: ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'],
+          labels: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯', 'G'],
+        },
+        after: ['Obaachan has five flats (B, E, A, D and G), which is why so many of its notes are black keys.'],
+      },
+      {
+        ...SONG, id: 'song-minuet-rh', file: 'songs/learn/minuet-rh.musicxml',
+        title: 'Song: Minuet in G (right hand)',
+        tip: 'In 3/4 time and the key of G: remember every F is F sharp.',
+      },
+    ],
+  },
+  {
+    id: 'bass',
+    title: 'Unit 2 · Bass clef from scratch',
+    lessons: [
+      {
+        kind: 'card', id: 'card-bass-clef',
+        title: 'Meet the bass clef',
+        tip: 'The F clef: its two dots hug the F line.',
+        body: [
+          'The <b>bass clef</b> (also called the F clef) is for lower notes, usually played by your <b>left hand</b>. ' +
+            'Its two dots sit either side of the 4th line from the bottom. That line is <b>F</b>, the F just below middle C.',
+          '<b>Middle C</b> is the same key on the piano, but in the bass clef it\'s drawn on its own little line just ' +
+            '<b>above</b> the staff.',
+          '<b>Careful:</b> the lines and spaces mean different notes from the treble clef. ' +
+            'A note on the bottom line is E in the treble clef, but <b>G</b> in the bass clef. Always check the clef first!',
+        ],
+        example: {
+          clef: 'bass',
+          notes: ['C4', 'B3', 'A3', 'G3', 'F3'],
+          labels: ['middle C', 'B', 'A', 'G', 'F'],
+        },
+        after: ['These five notes, from middle C stepping down to F, are your first bass clef lesson.'],
+      },
+      {
+        ...DRILL, id: 'bass-middle-c-down', clef: 'bass',
+        title: 'Middle C down to F',
+        tip: 'In the bass clef, middle C is on its own little line just ABOVE the staff. Go down a step at a time.',
+        notes: ['F3', 'G3', 'A3', 'B3', 'C4'],
+      },
+      {
+        ...DRILL, id: 'bass-c-position', clef: 'bass',
+        title: 'Left-hand C position: C to G',
+        tip: 'Bass C is in the second space from the bottom. Your left-hand thumb plays G, the top note here.',
+        notes: ['C3', 'D3', 'E3', 'F3', 'G3'],
+      },
+      {
+        ...SONG, id: 'song-ode-lh', file: 'songs/learn/ode-lh.musicxml',
+        title: 'Song: Ode to Joy in the bass (left hand)',
+        tip: 'The tune you know, an octave lower, read in the bass clef.',
+      },
+      {
+        ...DRILL, id: 'bass-landmarks', clef: 'bass',
+        title: 'Landmarks: F, C and middle C',
+        tip: 'The two dots of the bass clef sit either side of the F line (4th line). C is in the 2nd space.',
+        notes: ['F3', 'C3', 'C4', 'G2'],
+      },
+      {
+        ...DRILL, id: 'bass-lines', clef: 'bass',
+        title: 'The five lines: G B D F A',
+        tip: 'Bottom to top: Good Boys Do Fine Always.',
+        notes: ['G2', 'B2', 'D3', 'F3', 'A3'],
+      },
+      {
+        ...DRILL, id: 'bass-spaces', clef: 'bass',
+        title: 'The four spaces: A C E G',
+        tip: 'Bottom to top: All Cows Eat Grass.',
+        notes: ['A2', 'C3', 'E3', 'G3'],
+      },
+      {
+        ...DRILL, id: 'bass-staff', clef: 'bass',
+        title: 'The whole bass staff',
+        tip: 'Find F (the line between the dots) or C (2nd space), then count steps from it.',
+        notes: ['F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3'],
+      },
+      {
+        ...DRILL, id: 'bass-low', clef: 'bass',
+        title: 'Low notes below the staff',
+        tip: 'F sits just under the bottom line, E on the first ledger line below, D under it, C on the second.',
+        notes: ['C2', 'D2', 'E2', 'F2', 'G2'],
+      },
+      {
+        ...SONG, id: 'song-canon-bass', file: 'songs/learn/canon-bass.musicxml',
+        title: "Song: Pachelbel's Canon, the bass line (left hand)",
+        tip: 'Eight notes that repeat, going down to low C. The base of the most famous wedding piece.',
+      },
+      {
+        kind: 'card', id: 'card-grand-staff',
+        title: 'The grand staff',
+        tip: 'Treble on top, bass below, middle C in between.',
+        body: [
+          'Piano music joins a treble staff and a bass staff with a curly brace: the <b>grand staff</b>. ' +
+            'Your right hand usually reads the top staff and your left hand the bottom one.',
+          '<b>Middle C</b> is right between them: one ledger line below the treble staff, or one above the bass staff. ' +
+            'It\'s the same key either way.',
+        ],
+        example: {
+          clef: 'grand',
+          notes: ['C3', 'G3', 'C4', 'G4', 'C5'],
+          labels: ['C', 'G', 'middle C', 'G', 'C'],
+        },
+        after: ['Notice how the two staves mirror each other around middle C: the G and C above it are as far away as the G and C below it.'],
+      },
+      {
+        ...DRILL, id: 'grand-mixed', clef: 'grand',
+        title: 'Both staves together',
+        tip: 'Look at which staff the note is on first, then find it. Middle C is the bridge between them.',
+        notes: ['C2', 'E2', 'G2', 'B2', 'D3', 'F3', 'A3', 'C4', 'E4', 'G4', 'B4', 'D5', 'F5', 'A5', 'C6'],
+      },
+    ],
+  },
+];
+
+UNITS.push({
+  id: 'rhythm',
+  title: 'Unit 3 · Rhythm: counting and playing in time',
+  lessons: [
+    {
+      kind: 'card', id: 'card-note-lengths',
+      title: 'Note lengths and counting',
+      tip: 'Quarter = 1 beat, half = 2, whole = 4. Count steadily, like a clock.',
+      body: [
+        '<b>Rhythm</b> is how long each note lasts. The <b>4/4</b> at the start (the time signature) means every bar has ' +
+          '<b>4 beats</b>. Count <b>1 2 3 4</b> steadily, like a clock ticking, and start again at 1 in each bar.',
+        'A <b>quarter note</b> (filled in, with a stem) lasts 1 beat. A <b>half note</b> (hollow, with a stem) lasts 2. ' +
+          'A <b>whole note</b> (hollow, no stem) lasts all 4. Keep the key held down for the whole length.',
+      ],
+      example: { rhythm: 'w | h h | q q q q', time: [4, 4] },
+      after: [
+        'In rhythm lessons you play the same key (<b>G above middle C</b>) for every note, so you can think only about timing. ' +
+          'Press Start, listen to the 4-beat count-in, and count out loud with the numbers under the notes.',
+      ],
+    },
+    {
+      ...RHYTHM, id: 'rhythm-quarters-halves',
+      title: 'Quarter, half and whole notes',
+      tip: 'Play on the first number of each note, hold through the rest.',
+      pattern: 'q q q q | h h | q q h | h q q | w',
+    },
+    {
+      kind: 'card', id: 'card-rests',
+      title: 'Rests: counted silence',
+      tip: "A rest means don't play, but keep counting.",
+      body: [
+        'A <b>rest</b> means: don\'t play, but <b>keep counting</b>. Each note length has a matching rest.',
+        'A <b>quarter rest</b> is a squiggle (1 beat). A <b>half rest</b> is a small block sitting on the middle line (2 beats). ' +
+          'A <b>whole rest</b> is a block hanging under the 4th line (a whole bar of silence).',
+      ],
+      example: { rhythm: 'q rq q rq | h rh | rw', time: [4, 4] },
+      after: ['The counting isn\'t written under rests, but you still count them in your head: "1 (2) 3 (4)".'],
+    },
+    {
+      ...RHYTHM, id: 'rhythm-rests',
+      title: 'Rests',
+      tip: 'Count through the gaps; come back in exactly on time.',
+      pattern: 'q rq q q | h rh | rq q rq q | q q h | rh h | w',
+    },
+    {
+      kind: 'card', id: 'card-dots-eighths',
+      title: 'Dotted notes and eighth notes',
+      tip: 'A dot adds half again. Two eighths share one beat: "1 &".',
+      body: [
+        'A <b>dot</b> after a note makes it half as long again. A <b>dotted half</b> lasts 3 beats (2 + 1). ' +
+          'A <b>dotted quarter</b> lasts 1½ beats.',
+        'An <b>eighth note</b> lasts half a beat. Two eighths fill one beat and are joined by a <b>beam</b>. ' +
+          'Count them <b>"1 & 2 &"</b>: the number lands on the beat, "&" lands halfway to the next one.',
+      ],
+      example: { rhythm: 'h. q | e e e e q q | q. e h', time: [4, 4] },
+      after: ['The dotted quarter + eighth pair ("1 2 &") feels like a skip: long, short. It\'s everywhere in real music.'],
+    },
+    {
+      ...RHYTHM, id: 'rhythm-dotted-half',
+      title: 'Dotted half notes',
+      tip: 'Hold for 3: "1 2 3".',
+      pattern: 'h. q | q h. | h. q | w',
+    },
+    {
+      ...RHYTHM, id: 'rhythm-eighths',
+      title: 'Eighth notes',
+      tip: 'Two notes per beat: "1 & 2 &". Keep the beat steady, the eighths go twice as fast.',
+      pattern: 'q q e e q | e e e e h | q e e q q | e e q h | w',
+    },
+    {
+      ...RHYTHM, id: 'rhythm-dotted-quarter',
+      title: 'Dotted quarter and eighth',
+      tip: 'Long-short: play on "1", hold through "2", then quickly on "&".',
+      pattern: 'q. e h | q. e q q | h q. e | w',
+    },
+    {
+      kind: 'card', id: 'card-three-four',
+      title: '3/4: waltz time',
+      tip: 'Three beats in a bar: "1 2 3, 1 2 3".',
+      body: [
+        'The <b>top number</b> of the time signature says how many beats are in each bar. ' +
+          '<b>3/4</b> means 3 beats: count <b>1 2 3, 1 2 3</b>, with a little lean on the 1.',
+        'Dances like the <b>minuet</b> and the <b>waltz</b> are in 3/4. A dotted half note fills a whole bar of 3/4.',
+      ],
+      example: { rhythm: 'h q | q q q | h.', time: [3, 4] },
+    },
+    {
+      ...RHYTHM, id: 'rhythm-three-four',
+      title: 'Waltz time: 3/4',
+      tip: 'Count "1 2 3" and lean on the 1.',
+      time: [3, 4], bpm: 70,
+      pattern: 'h q | q q q | h. | q h | e e q q | h.',
+    },
+    {
+      ...RHYTHM, id: 'rhythm-review',
+      title: 'Rhythm review: count it yourself',
+      tip: 'No numbers under the notes this time. Count in your head (or out loud!).',
+      counts: false, bpm: 66,
+      pattern: 'q q. e q | h e e q | rq q h | q. e q rq | e e e e h | w',
+    },
+  ],
+});
+
+UNITS.push({
+  id: 'both-hands',
+  title: 'Unit 4 · Both hands: real pieces',
+  lessons: [
+    {
+      kind: 'card', id: 'card-both-hands',
+      title: 'Playing with both hands',
+      tip: 'Hands alone first, then together, slowly.',
+      body: [
+        'Your right hand reads the <b>top staff</b> and your left hand the <b>bottom staff</b>. ' +
+          'Notes lined up one above the other are played <b>at the same time</b>.',
+        'How pianists learn a new piece: read it through slowly in <b>wait mode</b> (the music waits for you). ' +
+          'If a few bars are hard, use <b>Segment</b> to loop just those. Then switch to <b>tempo mode</b>, ' +
+          'start slow, and raise the speed a little each time you get 90% on time. Your best speed is saved.',
+        'Stuck on a note? <b>👁 Show keys</b> lights up the keys, but a run where you used it isn\'t saved, ' +
+          'so try again without it.',
+      ],
+    },
+    {
+      ...SONG, id: 'song-ode-both', file: 'songs/learn/ode-both.musicxml',
+      title: 'Ode to Joy (both hands)',
+      tip: 'The left hand just plays C or G under the tune.',
+    },
+    {
+      ...SONG, id: 'song-canon-both', file: 'songs/learn/canon-both.musicxml',
+      title: "Pachelbel's Canon (simplified)",
+      tip: 'The bass line you learned, with three different tunes on top.',
+    },
+    {
+      ...SONG, id: 'song-minuet-both', file: 'songs/learn/minuet-both.musicxml',
+      title: 'Minuet in G (both hands)',
+      tip: 'The left hand holds one note per bar. F is sharp!',
+    },
+    {
+      ...SONG, id: 'song-korobeiniki-both', file: 'songs/learn/korobeiniki-both.musicxml',
+      title: 'Korobeiniki, the Tetris theme (both hands)',
+      tip: 'The left hand bounces: low note, then the same note an octave up.',
+    },
+    {
+      ...SONG, id: 'song-greensleeves-both', file: 'songs/learn/greensleeves-both.musicxml',
+      title: 'Greensleeves',
+      tip: 'An old English tune in 3/4. Look out for the G sharps.',
+    },
+    {
+      ...SONG, id: 'song-gymnopedie-both', file: 'songs/learn/gymnopedie-both.musicxml',
+      title: 'Gymnopédie No. 1 (opening)',
+      tip: 'Satie: slow and dreamy. Key of D (F and C are sharp). The left hand plays chords.',
+    },
+    {
+      ...SONG, id: 'song-fur-elise-both', file: 'songs/learn/fur-elise-both.musicxml',
+      title: 'Für Elise (opening)',
+      tip: 'Beethoven. The hands take turns. D sharp, then D natural: read carefully!',
+    },
+  ],
+});
+
+UNITS.push({
+  id: 'your-music',
+  title: 'Unit 5 · Your music: Obaachan',
+  lessons: [
+    {
+      kind: 'card', id: 'card-learning-obaachan',
+      title: 'Learning a long piece, one section at a time',
+      tip: 'Obaachan is 96 bars: learn it in ten sections.',
+      body: [
+        'Obaachan is much harder than the Unit 4 pieces: five flats, triplets and both hands busy. ' +
+          'Nobody learns a piece like this from start to finish in one go. You learn it <b>a section at a time</b>.',
+        'Each lesson below opens one section (the letters printed above the music) as a <b>segment</b> that loops. ' +
+          'Every time you get to the end of it, you see how many notes you got right. ' +
+          '90% or better with the keys hidden ticks the lesson. Close the result and keep going round.',
+        'Then try it in <b>tempo mode</b>: the best speed you manage with 90% on time is saved. ' +
+          'Remember the key signature: <b>every B, E, A, D and G is flat</b> unless a natural (♮) says otherwise.',
+      ],
+    },
+    {
+      ...SONG, id: 'obaachan-intro', file: 'songs/obaachan.musicxml', bars: [1, 7],
+      title: 'Obaachan: Intro (bars 1–7)',
+      tip: 'The opening. Five flats: B, E, A, D and G are all black keys.',
+    },
+    {
+      ...SONG, id: 'obaachan-a', file: 'songs/obaachan.musicxml', bars: [8, 15],
+      title: 'Obaachan: Section A (bars 8–15)',
+      tip: 'The tune starts. Right hand in triplets over a steady left hand.',
+    },
+    {
+      ...SONG, id: 'obaachan-b', file: 'songs/obaachan.musicxml', bars: [16, 23],
+      title: 'Obaachan: Section B (bars 16–23)',
+      tip: 'The tune again, with more going on underneath.',
+    },
+    {
+      ...SONG, id: 'obaachan-c', file: 'songs/obaachan.musicxml', bars: [24, 31],
+      title: 'Obaachan: Section C (bars 24–31)',
+      tip: 'A new part. Watch the naturals (♮): those notes are white keys.',
+    },
+    {
+      ...SONG, id: 'obaachan-d', file: 'songs/obaachan.musicxml', bars: [32, 41],
+      title: 'Obaachan: Section D (bars 32–41)',
+      tip: 'Ten bars. Stuck on a bar? Use Show keys, then play it again without.',
+    },
+    {
+      ...SONG, id: 'obaachan-e', file: 'songs/obaachan.musicxml', bars: [42, 57],
+      title: 'Obaachan: Section E (bars 42–57)',
+      tip: 'The longest section (16 bars). Loop half of it with Segment if you need to.',
+    },
+    {
+      ...SONG, id: 'obaachan-f', file: 'songs/obaachan.musicxml', bars: [58, 65],
+      title: 'Obaachan: Section F (bars 58–65)',
+      tip: 'The busy part: lots of quick notes in both hands. Go slowly.',
+    },
+    {
+      ...SONG, id: 'obaachan-g', file: 'songs/obaachan.musicxml', bars: [66, 73],
+      title: 'Obaachan: Section G (bars 66–73)',
+      tip: 'Eight bars, back towards the tune.',
+    },
+    {
+      ...SONG, id: 'obaachan-h', file: 'songs/obaachan.musicxml', bars: [74, 84],
+      title: 'Obaachan: Section H (bars 74–84)',
+      tip: 'Building up to the slower ending.',
+    },
+    {
+      ...SONG, id: 'obaachan-i', file: 'songs/obaachan.musicxml', bars: [85, 96],
+      title: 'Obaachan: Section I (ending) (bars 85–96)',
+      tip: 'The ending, which slows down to 90 and then 70.',
+    },
+    {
+      ...SONG, id: 'obaachan-whole', file: 'songs/obaachan.musicxml',
+      title: 'Obaachan: the whole piece',
+      tip: 'All 96 bars in one go. The final test!',
+    },
+    {
+      kind: 'card', id: 'card-your-own-music',
+      title: 'Adding your own music (more NieR!)',
+      tip: 'How to get other pieces into the app.',
+      body: [
+        'The app plays any <b>MusicXML</b> file (.musicxml, .xml or .mxl). Press <b>Open song</b> and pick the file. ' +
+          'Its keys are shown, as with any song outside the lessons.',
+        '<b>Where to get MusicXML:</b> <b>MuseScore</b> (free) can save any score as MusicXML ' +
+          '(File → Export → MusicXML). Many sheet-music sites offer MusicXML downloads too. ' +
+          'Game music is copyrighted, so use sheets you bought or that the arranger lets you download.',
+        '<b>Typing it in yourself:</b> Obaachan was written as a text file, ' +
+          '<b>songs/source/obaachan.notes</b>, and turned into MusicXML by ' +
+          '<b>tools/notes_to_musicxml.py</b>. The instructions are in <b>songs/source/README.md</b>. ' +
+          'Copying a piece in by hand, bar by bar, is great reading practice in itself.',
+        '<b>Practising it:</b> wait mode to read through, Segment to loop the hard bars, ' +
+          '✎ Edit note to fix any mistakes in the file (.musicxml files only), then tempo mode, slowly at first.',
+      ],
+    },
+  ],
+});
+
+export const ALL_LESSONS = UNITS.flatMap((unit) => unit.lessons);
