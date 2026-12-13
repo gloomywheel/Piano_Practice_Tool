@@ -169,3 +169,6 @@ body {
 }
 
 #segment-info { color: #7cc4ff; }
+
+/* What the last note edit did, e.g. "Added C5 in bar 12 · saved to obaachan.musicxml". */
+#edit-info { color: #c9a0ff; }

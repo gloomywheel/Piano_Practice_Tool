@@ -145,7 +145,8 @@ export function createScore(container) {
   });
 
   return {
-    // "content" can be a File (from the file picker) or a URL like "songs/ode-to-joy.musicxml".
+    // "content" can be a File (from the file picker), a URL like "songs/ode-to-joy.musicxml",
+    // or the MusicXML text itself (after an edit).
     async load(content) {
       const data = content instanceof File ? await readFile(content) : content;
       container.querySelector('.placeholder')?.remove();
@@ -198,6 +199,12 @@ export function createScore(container) {
     highlight(range) {
       highlighted = range;
       drawHighlight();
+    },
+
+    // When each bar starts, in whole notes from the start: [0, 1, 2, …] in 4/4.
+    // (edit.js uses this to line up the notes in the file with the cursor.)
+    measureStarts() {
+      return osmd.Sheet.SourceMeasures.map((bar) => bar.AbsoluteTimestamp.RealValue);
     },
 
     // The bar number the cursor is in, as printed in the music.

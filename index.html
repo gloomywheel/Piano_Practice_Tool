@@ -10,7 +10,7 @@
   <section id="top">
     <!-- Row 1: controls -->
     <div class="toolbar">
-      <label class="button">
+      <label class="button" id="open-button">
         Open song…
         <input type="file" id="file-input" accept=".musicxml,.xml,.mxl" hidden>
       </label>
@@ -36,6 +36,8 @@
       <button id="back-button" title="Left arrow">◀ Back</button>
       <button id="next-button" title="Right arrow">Skip ▶</button>
       <button id="segment-button" title="Practise only some bars, over and over">Segment</button>
+      <button id="edit-button" title="Then press a key: removes it from this step if it's there, adds it if not">✎ Edit note</button>
+      <button id="undo-button" hidden>↶ Undo edit</button>
     </div>
 
     <!-- Row 2: information -->
@@ -43,6 +45,7 @@
       <span id="target-info"></span>
       <span id="score-info"></span>
       <span id="segment-info"></span>
+      <span id="edit-info"></span>
       <span id="last-note"></span>
       <span id="octave-info"></span>
       <span id="status">Starting…</span>

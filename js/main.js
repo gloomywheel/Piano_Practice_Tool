@@ -6,6 +6,8 @@ import { createScore } from './score.js';
 import { createWaitMode } from './wait-mode.js';
 import { createTempoMode } from './tempo-mode.js';
 import { noteName } from './notes.js';
+import { createEditor } from './edit.js';
+import { canSaveFiles, openSongFile, getSaveHandle, saveSongFile } from './song-file.js';
 
 const $ = (id) => document.getElementById(id); // short way to write document.getElementById
 
@@ -24,6 +26,14 @@ let picking = null;   // while choosing bars: 'first', then the first bar you cl
 let runs = [];        // tempo mode: % of notes on time in each run through the segment
 let runRecorded = false;
 
+// Editing notes (the Edit button): see edit.js and song-file.js.
+let editor = null;       // the song's MusicXML, ready to change (null for .mxl files, which are zipped)
+let songFileName = '';   // e.g. "obaachan.musicxml", suggested when saving
+let fileHandle = null;   // Chrome's ticket for saving into the song's file (null until you allow it)
+let editing = false;     // true after pressing Edit: the next key you play changes the music
+let editMessage = '';    // what the last edit did, shown in the toolbar
+let undoHistory = [];    // the song's text before each edit, newest last
+
 // ---------- Toolbar ----------
 
 function updateToolbar() {
@@ -36,6 +46,11 @@ function updateToolbar() {
   $('next-button').hidden = mode !== 'wait';
   $('segment-button').textContent = picking ? 'Cancel' : segment ? '✕ Segment off' : 'Segment';
   $('segment-button').classList.toggle('active', Boolean(picking || segment));
+  $('edit-button').hidden = mode !== 'wait';
+  $('edit-button').textContent = editing ? 'Cancel edit' : '✎ Edit note';
+  $('edit-button').classList.toggle('active', editing);
+  $('undo-button').hidden = mode !== 'wait' || undoHistory.length === 0;
+  $('edit-info').textContent = editMessage;
 
   if (!songLoaded) {
     $('target-info').textContent = 'Open a song or pick an example to begin.';
@@ -56,6 +71,12 @@ function updateToolbar() {
     ? `Segment: bars ${segment.firstBar}–${segment.lastBar}` +
       (mode === 'wait' ? ` · played through ${waitMode.laps} time${waitMode.laps === 1 ? '' : 's'}` : '')
     : '';
+
+  if (editing) {
+    $('target-info').textContent =
+      'Edit: press a key. If it\'s in this step it gets removed; if not, it gets added.';
+    return;
+  }
 
   if (mode === 'wait') {
     const { correct, wrong } = waitMode.stats;
@@ -99,6 +120,13 @@ function handleNoteOn(note, timeStamp) {
   $('last-note').textContent = `You played: ${noteName(note)}`;
   if (!songLoaded) return;
 
+  // After pressing Edit, this key changes the music instead of being checked.
+  if (editing) {
+    editing = false;
+    editNote(note);
+    return;
+  }
+
   // Ask the current mode whether this note was right. It answers 'correct', 'wrong' or null.
   const result = mode === 'wait'
     ? waitMode.noteOn(note)
@@ -123,6 +151,7 @@ startComputerKeyboardInput(handleNoteOn, handleNoteOff, (baseNote) => {
 // Get the current mode ready from the start of the song.
 // Wait mode begins straight away; tempo mode waits for you to press Start.
 function prepareMode() {
+  editing = false;
   tempoMode.stop();
   tempoStartTime = 0;
   waitMode.setSegment(segment);
@@ -149,16 +178,45 @@ $('bpm-slider').addEventListener('change', (event) => event.target.blur());
 
 // ---------- Loading songs ----------
 
-async function loadSong(fileOrUrl) {
+// Get a song's contents from a File or a URL. For a .musicxml file we read the text
+// ourselves (instead of letting OSMD do it), because the editor needs the text too.
+// .mxl files are zipped, so those go to OSMD as they are and can't be edited.
+async function readSong(fileOrUrl) {
+  const name = fileOrUrl instanceof File ? fileOrUrl.name : fileOrUrl.split('/').pop();
+  if (name.toLowerCase().endsWith('.mxl')) return { name, data: fileOrUrl, text: null };
+  if (fileOrUrl instanceof File) {
+    const text = await fileOrUrl.text();
+    return { name, data: text, text };
+  }
+  // cache: 'no-store' = always fetch the file again, so you see your latest edits.
+  const response = await fetch(fileOrUrl, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  const text = await response.text();
+  return { name, data: text, text };
+}
+
+// "handle" is only given when the song was opened with Chrome's file picker (see song-file.js).
+async function loadSong(fileOrUrl, handle = null) {
   tempoMode.stop();
   tempoMode.songChanged();
   segment = null;
   picking = null;
+  editing = false;
+  editMessage = '';
+  undoHistory = [];
   score.highlight(null);
   $('target-info').textContent = 'Loading…';
   try {
-    await score.load(fileOrUrl);
+    const song = await readSong(fileOrUrl);
+    await score.load(song.data);
     songLoaded = true;
+    songFileName = song.name;
+    fileHandle = handle;
+    try {
+      editor = song.text ? createEditor(song.text) : null;
+    } catch {
+      editor = null; // the song still plays; it just can't be edited
+    }
   } catch (error) {
     songLoaded = false;
     alert(`Could not load that song: ${error.message}`);
@@ -166,10 +224,102 @@ async function loadSong(fileOrUrl) {
   prepareMode();
 }
 
+// In Chrome, "Open song…" uses Chrome's own file picker, which lets us save edits back
+// into the file later. Other browsers use the ordinary picker below.
+$('open-button').addEventListener('click', async (event) => {
+  if (!canSaveFiles) return;
+  event.preventDefault(); // don't open the ordinary picker as well
+  try {
+    const picked = await openSongFile();
+    if (picked) loadSong(picked.file, picked.handle);
+  } catch (error) {
+    alert(`Could not open that file: ${error.message}`);
+  }
+});
+
 $('file-input').addEventListener('change', (event) => {
   const file = event.target.files[0];
   if (file) loadSong(file);
   event.target.value = ''; // so picking the same file again still triggers "change"
+});
+
+// ---------- Editing notes ----------
+
+// Draw the edited music, and put the cursor (and segment) back where they were.
+async function showEditedSong(time) {
+  await score.load(editor.text);
+  tempoMode.songChanged(); // tempo mode's list of notes is out of date now
+  score.highlight(segment);
+  score.goTo(time);
+  waitMode.resume();
+}
+
+async function saveEdits() {
+  if (!fileHandle) {
+    editMessage += ' (not saved to the file)';
+    return;
+  }
+  try {
+    await saveSongFile(fileHandle, editor.text);
+    editMessage += ` · saved to ${fileHandle.name}`;
+  } catch (error) {
+    editMessage += ` (couldn't save to the file: ${error.message})`;
+  }
+}
+
+// The key you pressed after Edit: remove it from this step if it's there, otherwise add it.
+async function editNote(note) {
+  const time = score.currentTime();
+  const bar = score.currentBar();
+  const textBefore = editor.text;
+  const result = editor.toggle(time, note, score.measureStarts(), score.notesUnderCursor());
+  editMessage = result.message + (result.ok ? ` in bar ${bar}` : '');
+  if (result.ok) {
+    undoHistory.push(textBefore);
+    await showEditedSong(time);
+    await saveEdits();
+  }
+  updateToolbar();
+}
+
+$('edit-button').addEventListener('click', async () => {
+  if (!songLoaded || picking || mode !== 'wait') return;
+  if (editing) {
+    editing = false; // Cancel
+    updateToolbar();
+    return;
+  }
+  if (!editor) {
+    editMessage = 'Only .musicxml songs can be edited (.mxl files are zipped).';
+    updateToolbar();
+    return;
+  }
+  // The first time, ask Chrome for permission to save into the file. Chrome only
+  // allows that question right after a click, which is why it happens here.
+  if (canSaveFiles) {
+    try {
+      const handle = await getSaveHandle(fileHandle, songFileName);
+      if (!handle) return; // you said no, so don't start editing
+      fileHandle = handle;
+    } catch (error) {
+      editMessage = `Can't save to that file: ${error.message}`;
+      updateToolbar();
+      return;
+    }
+  }
+  editing = true;
+  updateToolbar();
+});
+
+$('undo-button').addEventListener('click', async () => {
+  if (undoHistory.length === 0) return;
+  editing = false;
+  const time = score.currentTime();
+  editor = createEditor(undoHistory.pop());
+  editMessage = 'Undid the last edit';
+  await showEditedSong(time);
+  await saveEdits();
+  updateToolbar();
 });
 
 $('example-select').addEventListener('change', (event) => {
