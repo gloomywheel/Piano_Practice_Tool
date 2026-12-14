@@ -1,0 +1,26 @@
+# In the Hall of the Mountain King from Peer Gynt (Grieg), moved to A minor, for the left hand.
+# The sharp and flat in bar 2 last to the end of the bar, so the D after them needs a natural.
+title: In the Hall of the Mountain King (left hand)
+key: 0
+time: 4/4
+tempo: 100
+staves: 1
+clef1: F
+bar 1
+  rh1: A2:e B2:e C3:e D3:e E3:e C3:e E3:q
+bar 2
+  rh1: D#3:e B2:e D#3:q Dn3:e Bb2:e Dn3:q
+bar 3
+  rh1: A2:e B2:e C3:e D3:e E3:e C3:e E3:e A3:e
+bar 4
+  rh1: G3:e E3:e C3:e E3:e G3:h
+bar 5
+  rh1: A2:e B2:e C3:e D3:e E3:e C3:e E3:q
+bar 6
+  rh1: D#3:e B2:e D#3:q Dn3:e Bb2:e Dn3:q
+bar 7
+  rh1: A2:e B2:e C3:e D3:e E3:e C3:e E3:e A3:e
+bar 8
+  rh1: G3:e E3:e C3:e E3:e G3:h
+bar 9
+  rh1: A2:h r:h

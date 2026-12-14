@@ -1,0 +1,40 @@
+# Scarborough Fair (traditional English folk song), a simple arrangement. In D minor
+# (the "Dorian" kind, which uses B natural), so all white keys.
+title: Scarborough Fair
+key: 0
+time: 3/4
+tempo: 90
+staves: 1
+clef1: G
+bar 1
+  rh1: D4:h D4:q
+bar 2
+  rh1: A4:h A4:q
+bar 3
+  rh1: E4:q. F4:e E4:q
+bar 4
+  rh1: D4:h.
+bar 5
+  rh1: r:q A4:q C5:q
+bar 6
+  rh1: D5:h C5:q
+bar 7
+  rh1: A4:q B4:q G4:q
+bar 8
+  rh1: A4:h.
+bar 9
+  rh1: D5:h D5:q
+bar 10
+  rh1: C5:h A4:q
+bar 11
+  rh1: A4:q G4:q F4:q
+bar 12
+  rh1: E4:q C4:h
+bar 13
+  rh1: D4:h A4:q
+bar 14
+  rh1: G4:h F4:q
+bar 15
+  rh1: E4:q D4:q C4:q
+bar 16
+  rh1: D4:h.

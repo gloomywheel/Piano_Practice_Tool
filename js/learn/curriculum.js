@@ -23,6 +23,9 @@
 //   file:     the song (made from songs/source/learn/*.notes with tools/notes_to_musicxml.py)
 //   passMark: % of notes right in a wait-mode play-through (keys hidden) to tick the lesson,
 //             and % on time for a tempo-mode run to count as your best speed
+//   bars:     (optional) [first, last]: just these bars, looped as a segment
+//   mode:     (optional) 'tempo' to open it in tempo mode, where a run with passMark % on time ticks it
+//   bpm:      (optional) the speed to start at
 //
 // Rhythm lessons also have:
 //   pattern:  the rhythm (see rhythm-xml.js), e.g. "q q h | w"
@@ -89,6 +92,42 @@ export const UNITS = [
         notes: ['F4', 'A4', 'C5', 'E5'],
       },
       {
+        ...SONG, id: 'song-swan-lake-rh', file: 'songs/learn/swan-lake-rh.musicxml',
+        title: 'Song: Swan Lake (Tchaikovsky)',
+        tip: 'The ballet\'s famous sad theme, all on the lines and spaces you just learned.',
+      },
+      {
+        kind: 'card',
+        id: 'card-chords',
+        title: 'Chords: three notes at once',
+        tip: 'C, F and G: the three most useful chords.',
+        body: [
+          'A <b>chord</b> is several notes played at the same time. The most common kind, a <b>triad</b>, has three: start on a note (the <b>root</b>), skip a white key, play the next one, skip one, play the next. Starting on C that gives <b>C E G</b>: the C chord.',
+          'On the staff a triad looks like a little <b>snowman</b>: three lines in a row, or three spaces in a row. The chord is named after its bottom note, the root.',
+          'Play all three notes together. In the app, a chord waits until you\'ve pressed every one of its notes.',
+        ],
+        example: { 'clef': 'treble', 'notes': ['C4+E4+G4', 'F4+A4+C5', 'G4+B4+D5'], 'labels': ['C (C E G)', 'F (F A C)', 'G (G B D)'] },
+        after: [
+          'C, F and G are the three main chords in the key of C. With just these three you can play the 12-bar blues, and simple versions of hundreds of songs.',
+        ],
+      },
+      {
+        ...DRILL,
+        id: 'chords-cfg',
+        title: 'Chords: C, F and G',
+        tip: 'Read each snowman and play all three notes.',
+        clef: 'treble',
+        chords: { 'C4+E4+G4': 'C', 'F4+A4+C5': 'F', 'G4+B4+D5': 'G' },
+        count: 8,
+      },
+      {
+        ...SONG,
+        id: 'song-blues-chords-rh',
+        file: 'songs/learn/blues-chords-rh.musicxml',
+        title: 'Song: 12-bar blues in C (chords)',
+        tip: 'C, F and G in the order the blues uses them: 12 bars, then round again.',
+      },
+      {
         kind: 'card', id: 'card-treble-landmarks',
         title: 'Landmark notes',
         tip: "Don't count from the bottom every time: jump to a landmark and step from there.",
@@ -110,6 +149,42 @@ export const UNITS = [
         title: 'The whole treble staff',
         tip: 'Find a landmark first (G on the second line, where the clef curls), then count from it.',
         notes: ['D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'],
+      },
+      {
+        ...SONG, id: 'song-scarborough-rh', file: 'songs/learn/scarborough-rh.musicxml',
+        title: 'Song: Scarborough Fair',
+        tip: 'An old English folk song: haunting, in 3/4. From C below the staff up to D on top.',
+      },
+      {
+        kind: 'card',
+        id: 'card-major-minor',
+        title: 'Major and minor chords',
+        tip: 'Happy and sad: one note makes the difference.',
+        body: [
+          'Chords come in two main flavours. <b>Major</b> chords (C, F, G) sound bright. <b>Minor</b> chords sound darker and sadder, like Swan Lake or Scarborough Fair.',
+          'The difference is the <b>middle note</b>: in a minor chord it is one key lower. C major is C E G; C minor is C E♭ G.',
+          'Using only white keys, the snowmen starting on D, E and A come out minor: <b>Dm</b> (D F A), <b>Em</b> (E G B) and <b>Am</b> (A C E). The small "m" means minor.',
+        ],
+        example: { 'clef': 'treble', 'notes': ['C4+E4+G4', 'D4+F4+A4', 'E4+G4+B4', 'F4+A4+C5', 'G4+B4+D5', 'A4+C5+E5'], 'labels': ['C', 'Dm', 'Em', 'F', 'G', 'Am'] },
+        after: [
+          'C, G, Am and F, in that order, are the "four chords of pop": the pattern behind songs like Let It Be, With or Without You and Someone Like You (in other keys).',
+        ],
+      },
+      {
+        ...DRILL,
+        id: 'chords-white',
+        title: 'Chords: all six white-key chords',
+        tip: 'C, Dm, Em, F, G and Am: the same snowman every time.',
+        clef: 'treble',
+        chords: { 'C4+E4+G4': 'C', 'D4+F4+A4': 'Dm', 'E4+G4+B4': 'Em', 'F4+A4+C5': 'F', 'G4+B4+D5': 'G', 'A4+C5+E5': 'Am' },
+        count: 10,
+      },
+      {
+        ...SONG,
+        id: 'song-four-chords-rh',
+        file: 'songs/learn/four-chords-rh.musicxml',
+        title: 'Song: The four chords of pop',
+        tip: 'C, G, Am, F: the chord pattern behind countless pop songs.',
       },
       {
         kind: 'card', id: 'card-ledger',
@@ -135,6 +210,11 @@ export const UNITS = [
         notes: ['F5', 'G5', 'A5', 'B5', 'C6'],
       },
       {
+        ...SONG, id: 'song-morning-mood-rh', file: 'songs/learn/morning-mood-rh.musicxml',
+        title: 'Song: Morning Mood (Grieg)',
+        tip: 'A sunrise tune that sits on the top half of the staff, up to A above it.',
+      },
+      {
         ...DRILL, id: 'treble-higher', clef: 'treble',
         title: 'Higher still: up to E6',
         tip: 'High C is two ledger lines up. Count lines and spaces from there: D above it, E on the third line.',
@@ -144,6 +224,11 @@ export const UNITS = [
         ...SONG, id: 'song-korobeiniki-rh', file: 'songs/learn/korobeiniki-rh.musicxml',
         title: 'Song: Korobeiniki, the Tetris theme (right hand)',
         tip: 'A Russian folk song, famous from Tetris. Climbs up to high A.',
+      },
+      {
+        ...SONG, id: 'song-nachtmusik-rh', file: 'songs/learn/nachtmusik-rh.musicxml',
+        title: 'Song: Eine kleine Nachtmusik (Mozart)',
+        tip: 'Jumps up to D two ledger lines above the staff. Key of G: the F is F sharp.',
       },
       {
         ...DRILL, id: 'treble-mixed', clef: 'treble',
@@ -174,6 +259,28 @@ export const UNITS = [
         ...SONG, id: 'song-minuet-rh', file: 'songs/learn/minuet-rh.musicxml',
         title: 'Song: Minuet in G (right hand)',
         tip: 'In 3/4 time and the key of G: remember every F is F sharp.',
+      },
+      {
+        kind: 'card',
+        id: 'card-chord-names',
+        title: 'Chord names in songbooks',
+        tip: 'Letters above the staff tell you which chord to play.',
+        body: [
+          'Many songbooks and "lead sheets" only write the tune, with <b>chord names</b> above it: C, Am, F, G7. You read the name and play the chord yourself, usually with the left hand.',
+          'Reading a name: the letter is the <b>root</b>, the bottom note of the snowman. A letter on its own means major (<b>G</b> = G B D). A small <b>m</b> means minor (<b>Am</b> = A C E). A <b>7</b> adds a fourth note (you\'ll meet G7 at the end of the bass clef unit).',
+          'In the next drill the notes are hidden: you only see the names. Build each chord from its root, with the root in the octave that starts at <b>middle C</b> (C4 up to B4).',
+        ],
+        example: { 'clef': 'treble', 'notes': ['C4+E4+G4', 'D4+F4+A4', 'A4+C5+E5', 'G4+B4+D5'], 'symbols': ['C', 'Dm', 'Am', 'G'], 'labels': ['C E G', 'D F A', 'A C E', 'G B D'] },
+      },
+      {
+        ...DRILL,
+        id: 'chord-names',
+        title: 'Chords from their names',
+        tip: 'Only the names show. Work out the notes and play them.',
+        clef: 'treble',
+        fromNames: true,
+        chords: { 'C4+E4+G4': 'C', 'D4+F4+A4': 'Dm', 'E4+G4+B4': 'Em', 'F4+A4+C5': 'F', 'G4+B4+D5': 'G', 'A4+C5+E5': 'Am' },
+        count: 10,
       },
     ],
   },
@@ -213,6 +320,11 @@ export const UNITS = [
         notes: ['C3', 'D3', 'E3', 'F3', 'G3'],
       },
       {
+        ...SONG, id: 'song-au-clair-lh', file: 'songs/learn/au-clair-lh.musicxml',
+        title: 'Song: Au Clair de la Lune (left hand)',
+        tip: 'A French folk song in the bass clef: F, G and A, then down to C in the middle part.',
+      },
+      {
         ...SONG, id: 'song-ode-lh', file: 'songs/learn/ode-lh.musicxml',
         title: 'Song: Ode to Joy in the bass (left hand)',
         tip: 'The tune you know, an octave lower, read in the bass clef.',
@@ -222,6 +334,11 @@ export const UNITS = [
         title: 'Landmarks: F, C and middle C',
         tip: 'The two dots of the bass clef sit either side of the F line (4th line). C is in the 2nd space.',
         notes: ['F3', 'C3', 'C4', 'G2'],
+      },
+      {
+        ...SONG, id: 'song-frere-jacques-lh', file: 'songs/learn/frere-jacques-lh.musicxml',
+        title: 'Song: Frère Jacques (left hand)',
+        tip: 'C position plus the low G landmark at the end of each line.',
       },
       {
         ...DRILL, id: 'bass-lines', clef: 'bass',
@@ -236,10 +353,47 @@ export const UNITS = [
         notes: ['A2', 'C3', 'E3', 'G3'],
       },
       {
+        ...SONG, id: 'song-saints-lh', file: 'songs/learn/saints-lh.musicxml',
+        title: 'Song: When the Saints Go Marching In (left hand)',
+        tip: 'Lines and spaces in the bass clef, with long notes to read ahead on.',
+      },
+      {
         ...DRILL, id: 'bass-staff', clef: 'bass',
         title: 'The whole bass staff',
         tip: 'Find F (the line between the dots) or C (2nd space), then count steps from it.',
         notes: ['F2', 'G2', 'A2', 'B2', 'C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3'],
+      },
+      {
+        ...SONG, id: 'song-mountain-king-lh', file: 'songs/learn/mountain-king-lh.musicxml',
+        title: 'Song: In the Hall of the Mountain King (left hand)',
+        tip: 'Grieg: creepy and sneaky, all low notes. Watch the D sharp, B flat and D natural in bar 2.',
+      },
+      {
+        kind: 'card',
+        id: 'card-bass-chords',
+        title: 'Chords in the bass clef',
+        tip: 'Left-hand chords: the same snowmen, lower down.',
+        body: [
+          'Most of the time the <b>left hand plays the chords</b> while the right hand plays the tune, so you read chords in the bass clef too.',
+          'The snowman shape is the same: three lines in a row or three spaces in a row, named after the bottom note. The bottom line of the bass clef is G, so the snowman on the bottom three lines is G B D: a <b>G</b> chord.',
+        ],
+        example: { 'clef': 'bass', 'notes': ['C3+E3+G3', 'F2+A2+C3', 'G2+B2+D3', 'A2+C3+E3'], 'labels': ['C', 'F', 'G', 'Am'] },
+      },
+      {
+        ...DRILL,
+        id: 'bass-chords',
+        title: 'Bass clef chords',
+        tip: 'C, Dm, Em, F, G and Am, read in the bass clef.',
+        clef: 'bass',
+        chords: { 'C3+E3+G3': 'C', 'D3+F3+A3': 'Dm', 'E3+G3+B3': 'Em', 'F2+A2+C3': 'F', 'G2+B2+D3': 'G', 'A2+C3+E3': 'Am' },
+        count: 10,
+      },
+      {
+        ...SONG,
+        id: 'song-canon-chords-lh',
+        file: 'songs/learn/canon-chords-lh.musicxml',
+        title: 'Song: Pachelbel\'s Canon, the chords (left hand)',
+        tip: 'C G Am Em F C F G: one of the most famous chord patterns ever. Down to low E.',
       },
       {
         ...DRILL, id: 'bass-low', clef: 'bass',
@@ -275,6 +429,63 @@ export const UNITS = [
         tip: 'Look at which staff the note is on first, then find it. Middle C is the bridge between them.',
         notes: ['C2', 'E2', 'G2', 'B2', 'D3', 'F3', 'A3', 'C4', 'E4', 'G4', 'B4', 'D5', 'F5', 'A5', 'C6'],
       },
+      {
+        kind: 'card',
+        id: 'card-inversions',
+        title: 'Inversions: the same chord, rearranged',
+        tip: 'Move the bottom note to the top: still the same chord.',
+        body: [
+          'A chord\'s notes can go in any order and it is still the same chord. Take C (C E G) and move the C up to the top: <b>E G C</b>. Move the E up as well: <b>G C E</b>. These are the <b>inversions</b> of C.',
+          'Inversions don\'t look like snowmen: two of the notes are further apart than the others. The trick: of the two notes that are <b>further apart</b>, the upper one is the root.',
+          'Why bother? Changing chords, your hand can stay in one place and move a finger or two instead of jumping. In chord names a slash shows the bottom note: <b>C/E</b> means "a C chord with E at the bottom".',
+        ],
+        example: { 'clef': 'treble', 'notes': ['C4+E4+G4', 'E4+G4+C5', 'G4+C5+E5'], 'labels': ['C', 'C/E', 'C/G'] },
+      },
+      {
+        ...DRILL,
+        id: 'inversions',
+        title: 'Inversions of C, F and G',
+        tip: 'Find the root: the upper note of the wider gap.',
+        clef: 'treble',
+        chords: { 'C4+E4+G4': 'C', 'E4+G4+C5': 'C/E', 'G4+C5+E5': 'C/G', 'F4+A4+C5': 'F', 'A4+C5+F5': 'F/A', 'C4+F4+A4': 'F/C', 'G4+B4+D5': 'G', 'B3+D4+G4': 'G/B', 'D4+G4+B4': 'G/D' },
+        count: 10,
+      },
+      {
+        kind: 'card',
+        id: 'card-c-position-chords',
+        title: 'Three left-hand chords for hundreds of songs',
+        tip: 'C, F and G7, with hardly any movement.',
+        body: [
+          'Lots of simple songs need only three chords: <b>C</b>, <b>F</b> and <b>G7</b>.',
+          '<b>G7</b> is a G chord (G B D) with one more note, F, on top: a <b>seventh chord</b>. The extra note makes it pull back towards C.',
+          'As plain snowmen your hand would jump between them. Using inversions they sit right next to each other: <b>C</b> = C E G; <b>F</b> = C F A (keep the C, move the other two up); <b>G7</b> = B F G (G7 without its D, to make it easy).',
+          'Next: a drill on these three shapes, then your first pieces with both hands: the tune in the right hand, these chords in the left.',
+        ],
+        example: { 'clef': 'bass', 'notes': ['C3+E3+G3', 'C3+F3+A3', 'B2+F3+G3', 'C3+E3+G3'], 'labels': ['C', 'F', 'G7', 'C'] },
+      },
+      {
+        ...DRILL,
+        id: 'c-position-chords',
+        title: 'Left hand: C, F and G7',
+        tip: 'The three shapes from the card, in the bass clef.',
+        clef: 'bass',
+        chords: { 'C3+E3+G3': 'C', 'C3+F3+A3': 'F (F/C)', 'B2+F3+G3': 'G7 (G7/B)' },
+        count: 8,
+      },
+      {
+        ...SONG,
+        id: 'song-ode-chords',
+        file: 'songs/learn/ode-chords.musicxml',
+        title: 'Song: Ode to Joy with chords (both hands)',
+        tip: 'Your first piece with both hands: the tune you know, with C and G7 chords underneath.',
+      },
+      {
+        ...SONG,
+        id: 'song-saints-chords',
+        file: 'songs/learn/saints-chords.musicxml',
+        title: 'Song: When the Saints with chords (both hands)',
+        tip: 'Tune in the right hand; C, F and G7 in the left. The chords change on the long notes.',
+      },
     ],
   },
 ];
@@ -306,6 +517,11 @@ UNITS.push({
       pattern: 'q q q q | h h | q q h | h q q | w',
     },
     {
+      ...SONG, id: 'song-jingle-bells-rh', file: 'songs/learn/jingle-bells-rh.musicxml', mode: 'tempo', passMark: 80, bpm: 70,
+      title: 'Song in time: Jingle Bells',
+      tip: 'Quarter, half and whole notes, played in time. Count "1 2 3 4" along with the clicks.',
+    },
+    {
       kind: 'card', id: 'card-rests',
       title: 'Rests: counted silence',
       tip: "A rest means don't play, but keep counting.",
@@ -322,6 +538,11 @@ UNITS.push({
       title: 'Rests',
       tip: 'Count through the gaps; come back in exactly on time.',
       pattern: 'q rq q q | h rh | rq q rq q | q q h | rh h | w',
+    },
+    {
+      ...SONG, id: 'song-old-macdonald-rh', file: 'songs/learn/old-macdonald-rh.musicxml', mode: 'tempo', passMark: 80, bpm: 70,
+      title: 'Song in time: Old MacDonald',
+      tip: 'Rests at the end of the lines: keep counting through them.',
     },
     {
       kind: 'card', id: 'card-dots-eighths',
@@ -349,10 +570,20 @@ UNITS.push({
       pattern: 'q q e e q | e e e e h | q e e q q | e e q h | w',
     },
     {
+      ...SONG, id: 'song-hot-cross-buns-rh', file: 'songs/learn/hot-cross-buns-rh.musicxml', mode: 'tempo', passMark: 80, bpm: 70,
+      title: 'Song in time: Hot Cross Buns',
+      tip: 'Quarters, halves, and a bar of eighths: "1 & 2 & 3 & 4 &".',
+    },
+    {
       ...RHYTHM, id: 'rhythm-dotted-quarter',
       title: 'Dotted quarter and eighth',
       tip: 'Long-short: play on "1", hold through "2", then quickly on "&".',
       pattern: 'q. e h | q. e q q | h q. e | w',
+    },
+    {
+      ...SONG, id: 'song-auld-lang-syne-rh', file: 'songs/learn/auld-lang-syne-rh.musicxml', mode: 'tempo', passMark: 80, bpm: 66,
+      title: 'Song in time: Auld Lang Syne',
+      tip: 'Dotted quarter + eighth, again and again: "long, short".',
     },
     {
       kind: 'card', id: 'card-three-four',
@@ -373,11 +604,26 @@ UNITS.push({
       pattern: 'h q | q q q | h. | q h | e e q q | h.',
     },
     {
+      ...SONG, id: 'song-amazing-grace-rh', file: 'songs/learn/amazing-grace-rh.musicxml', mode: 'tempo', passMark: 80, bpm: 72,
+      title: 'Song in time: Amazing Grace',
+      tip: 'In 3/4: count "1 2 3". The curved tie in bars 8–9 means hold the note, don\'t play it again.',
+    },
+    {
       ...RHYTHM, id: 'rhythm-review',
       title: 'Rhythm review: count it yourself',
       tip: 'No numbers under the notes this time. Count in your head (or out loud!).',
       counts: false, bpm: 66,
       pattern: 'q q. e q | h e e q | rq q h | q. e q rq | e e e e h | w',
+    },
+    {
+      ...SONG,
+      id: 'song-amazing-grace-chords',
+      file: 'songs/learn/amazing-grace-chords.musicxml',
+      mode: 'tempo',
+      bpm: 60,
+      passMark: 80,
+      title: 'Song in time: Amazing Grace with chords',
+      tip: 'Both hands in 3/4: one left-hand chord per bar, held for all three beats.',
     },
   ],
 });
@@ -409,6 +655,13 @@ UNITS.push({
       ...SONG, id: 'song-canon-both', file: 'songs/learn/canon-both.musicxml',
       title: "Pachelbel's Canon (simplified)",
       tip: 'The bass line you learned, with three different tunes on top.',
+    },
+    {
+      ...SONG,
+      id: 'song-canon-chords-both',
+      file: 'songs/learn/canon-chords-both.musicxml',
+      title: 'Pachelbel\'s Canon (chords and bass)',
+      tip: 'Smooth right-hand chords (inversions) over the bass line you know.',
     },
     {
       ...SONG, id: 'song-minuet-both', file: 'songs/learn/minuet-both.musicxml',

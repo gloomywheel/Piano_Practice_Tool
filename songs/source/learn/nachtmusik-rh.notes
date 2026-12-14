@@ -1,0 +1,26 @@
+# Eine kleine Nachtmusik (Mozart), the famous opening, played twice and ending on G.
+# Key of G: every F is F sharp.
+title: Eine kleine Nachtmusik (opening)
+key: 1
+time: 4/4
+tempo: 100
+staves: 1
+clef1: G
+bar 1
+  rh1: G5:q r:e D5:e G5:q r:e D5:e
+bar 2
+  rh1: G5:e D5:e G5:e B5:e D6:q r:q
+bar 3
+  rh1: C6:q r:e A5:e C6:q r:e A5:e
+bar 4
+  rh1: C6:e A5:e F5:e A5:e D5:q r:q
+bar 5
+  rh1: G5:q r:e D5:e G5:q r:e D5:e
+bar 6
+  rh1: G5:e D5:e G5:e B5:e D6:q r:q
+bar 7
+  rh1: C6:q r:e A5:e C6:q r:e A5:e
+bar 8
+  rh1: C6:e A5:e F5:e A5:e D5:q r:q
+bar 9
+  rh1: G5:w

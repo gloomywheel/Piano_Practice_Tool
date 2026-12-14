@@ -1,0 +1,23 @@
+# Old MacDonald Had a Farm (traditional), with rests between the lines.
+title: Old MacDonald Had a Farm
+key: 0
+time: 4/4
+tempo: 80
+staves: 1
+clef1: G
+bar 1
+  rh1: G4:q G4:q G4:q D4:q
+bar 2
+  rh1: E4:q E4:q D4:h
+bar 3
+  rh1: B4:q B4:q A4:q A4:q
+bar 4
+  rh1: G4:h r:q D4:q
+bar 5
+  rh1: G4:q G4:q G4:q D4:q
+bar 6
+  rh1: E4:q E4:q D4:h
+bar 7
+  rh1: B4:q B4:q A4:q A4:q
+bar 8
+  rh1: G4:h r:h

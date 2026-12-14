@@ -1,0 +1,39 @@
+# When the Saints Go Marching In (traditional), in the bass clef for the left hand.
+title: When the Saints Go Marching In (left hand)
+key: 0
+time: 4/4
+tempo: 100
+staves: 1
+clef1: F
+bar 1
+  rh1: r:q C3:q E3:q F3:q
+bar 2
+  rh1: G3:w
+bar 3
+  rh1: r:q C3:q E3:q F3:q
+bar 4
+  rh1: G3:w
+bar 5
+  rh1: r:q C3:q E3:q F3:q
+bar 6
+  rh1: G3:h E3:h
+bar 7
+  rh1: C3:h E3:h
+bar 8
+  rh1: D3:w
+bar 9
+  rh1: r:q E3:q E3:q D3:q
+bar 10
+  rh1: C3:h. C3:q
+bar 11
+  rh1: E3:h G3:q G3:q
+bar 12
+  rh1: F3:w
+bar 13
+  rh1: r:h E3:q F3:q
+bar 14
+  rh1: G3:h E3:h
+bar 15
+  rh1: C3:h D3:h
+bar 16
+  rh1: C3:w

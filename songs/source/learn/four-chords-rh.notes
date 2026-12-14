@@ -1,0 +1,42 @@
+# The "four chords of pop": C, G, Am and F, the chords behind a huge number of pop songs.
+# Each chord twice per bar, four times through, ending on C.
+title: The Four Chords of Pop
+key: 0
+time: 4/4
+tempo: 80
+staves: 1
+clef1: G
+bar 1
+  rh1: C4+E4+G4:h C4+E4+G4:h
+bar 2
+  rh1: G4+B4+D5:h G4+B4+D5:h
+bar 3
+  rh1: A4+C5+E5:h A4+C5+E5:h
+bar 4
+  rh1: F4+A4+C5:h F4+A4+C5:h
+bar 5
+  rh1: C4+E4+G4:h C4+E4+G4:h
+bar 6
+  rh1: G4+B4+D5:h G4+B4+D5:h
+bar 7
+  rh1: A4+C5+E5:h A4+C5+E5:h
+bar 8
+  rh1: F4+A4+C5:h F4+A4+C5:h
+bar 9
+  rh1: C4+E4+G4:h C4+E4+G4:h
+bar 10
+  rh1: G4+B4+D5:h G4+B4+D5:h
+bar 11
+  rh1: A4+C5+E5:h A4+C5+E5:h
+bar 12
+  rh1: F4+A4+C5:h F4+A4+C5:h
+bar 13
+  rh1: C4+E4+G4:h C4+E4+G4:h
+bar 14
+  rh1: G4+B4+D5:h G4+B4+D5:h
+bar 15
+  rh1: A4+C5+E5:h A4+C5+E5:h
+bar 16
+  rh1: F4+A4+C5:h F4+A4+C5:h
+bar 17
+  rh1: C4+E4+G4:w

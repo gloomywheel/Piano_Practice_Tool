@@ -1,0 +1,23 @@
+# Frere Jacques (French folk song), in the bass clef for the left hand.
+title: Frère Jacques (left hand)
+key: 0
+time: 4/4
+tempo: 100
+staves: 1
+clef1: F
+bar 1
+  rh1: C3:q D3:q E3:q C3:q
+bar 2
+  rh1: C3:q D3:q E3:q C3:q
+bar 3
+  rh1: E3:q F3:q G3:h
+bar 4
+  rh1: E3:q F3:q G3:h
+bar 5
+  rh1: G3:e A3:e G3:e F3:e E3:q C3:q
+bar 6
+  rh1: G3:e A3:e G3:e F3:e E3:q C3:q
+bar 7
+  rh1: C3:q G2:q C3:h
+bar 8
+  rh1: C3:q G2:q C3:h

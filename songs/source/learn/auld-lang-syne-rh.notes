@@ -1,0 +1,25 @@
+# Auld Lang Syne (traditional Scottish), the verse: full of dotted quarter + eighth pairs.
+title: Auld Lang Syne
+key: 0
+time: 4/4
+tempo: 70
+staves: 1
+clef1: G
+bar 1
+  rh1: r:h. G3:q
+bar 2
+  rh1: C4:q. C4:e C4:q E4:q
+bar 3
+  rh1: D4:q. C4:e D4:q E4:q
+bar 4
+  rh1: C4:q. C4:e E4:q G4:q
+bar 5
+  rh1: A4:h. A4:q
+bar 6
+  rh1: G4:q. E4:e E4:q C4:q
+bar 7
+  rh1: D4:q. C4:e D4:q E4:q
+bar 8
+  rh1: C4:q. A3:e A3:q G3:q
+bar 9
+  rh1: C4:h. r:q

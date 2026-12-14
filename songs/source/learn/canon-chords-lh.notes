@@ -1,0 +1,26 @@
+# Pachelbel's Canon: the chords, in the bass clef for the left hand.
+# C G Am Em F C F G, two per bar, played twice.
+title: Pachelbel's Canon: the chords (left hand)
+key: 0
+time: 4/4
+tempo: 70
+staves: 1
+clef1: F
+bar 1
+  rh1: C3+E3+G3:h G2+B2+D3:h
+bar 2
+  rh1: A2+C3+E3:h E2+G2+B2:h
+bar 3
+  rh1: F2+A2+C3:h C3+E3+G3:h
+bar 4
+  rh1: F2+A2+C3:h G2+B2+D3:h
+bar 5
+  rh1: C3+E3+G3:h G2+B2+D3:h
+bar 6
+  rh1: A2+C3+E3:h E2+G2+B2:h
+bar 7
+  rh1: F2+A2+C3:h C3+E3+G3:h
+bar 8
+  rh1: F2+A2+C3:h G2+B2+D3:h
+bar 9
+  rh1: C3+E3+G3:w

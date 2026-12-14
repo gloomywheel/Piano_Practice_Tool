@@ -1,0 +1,36 @@
+# Morning Mood from Peer Gynt (Grieg), the opening tune, moved to C major. Played twice.
+# In 6/8 time: six eighth notes in a bar, felt as two big beats.
+title: Morning Mood (Grieg)
+key: 0
+time: 6/8
+tempo: 100
+staves: 1
+clef1: G
+bar 1
+  rh1: G5:q E5:e D5:q C5:e
+bar 2
+  rh1: D5:q E5:e G5:q E5:e
+bar 3
+  rh1: D5:q C5:e D5:q E5:e
+bar 4
+  rh1: D5:q E5:e G5:q E5:e
+bar 5
+  rh1: G5:q A5:e E5:q A5:e
+bar 6
+  rh1: G5:q E5:e D5:q.
+bar 7
+  rh1: C5:h.
+bar 8
+  rh1: G5:q E5:e D5:q C5:e
+bar 9
+  rh1: D5:q E5:e G5:q E5:e
+bar 10
+  rh1: D5:q C5:e D5:q E5:e
+bar 11
+  rh1: D5:q E5:e G5:q E5:e
+bar 12
+  rh1: G5:q A5:e E5:q A5:e
+bar 13
+  rh1: G5:q E5:e D5:q.
+bar 14
+  rh1: C5:h.

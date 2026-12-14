@@ -12,6 +12,7 @@ export function createWaitMode(score, keyboard, onChange) {
   let stats = { correct: 0, wrong: 0 };
   let segment = null; // { from, to } in whole notes: only practise these bars, over and over
   let laps = 0;       // how many times you've played the whole segment
+  let stepFinished = false; // the last note played completed its step (all the notes of a chord)
 
   const outsideSegment = () =>
     segment && (score.isAtEnd() || score.currentTime() < segment.from - 1e-9 || score.currentTime() >= segment.to - 1e-9);
@@ -55,6 +56,7 @@ export function createWaitMode(score, keyboard, onChange) {
     // Called for every note you play. Returns 'correct', 'wrong',
     // or null if we aren't practising (no song, or the song is finished).
     noteOn(note) {
+      stepFinished = false;
       if (targets.size === 0) return null;
 
       if (!targets.has(note)) {
@@ -71,6 +73,7 @@ export function createWaitMode(score, keyboard, onChange) {
 
       // All notes of this step played? Move on.
       if (hit.size === targets.size) {
+        stepFinished = true;
         score.next();
         arriveAtCursor(true);
       } else {
@@ -106,6 +109,11 @@ export function createWaitMode(score, keyboard, onChange) {
     get remainingTargets() {
       return [...targets].filter((note) => !hit.has(note));
     },
+    // True if the note just played was the last one needed at this step (lesson drills use this).
+    get stepFinished() {
+      return stepFinished;
+    },
+
     get stats() {
       return stats;
     },

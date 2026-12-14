@@ -126,6 +126,7 @@ function updateToolbar() {
     $('segment-button').hidden = true;
     $('segment-info').textContent = learn.rhythmInfo;
   }
+  if (learn.song && !segment) $('segment-info').textContent = learn.songTempoInfo;
   if (learn.rhythm || learn.song) {
     learn.tempoUpdate(tempoMode.phase, tempoMode.stats, {
       bpm: Number($('bpm-slider').value),
@@ -172,7 +173,7 @@ function handleNoteOn(note, timeStamp) {
     ? waitMode.noteOn(note)
     : tempoMode.noteOn(note, timeStamp);
   if (result) keyboard.markResult(note, result);
-  learn.noteResult(result); // only does anything during a lesson drill
+  learn.noteResult(result, mode === 'wait' && waitMode.stepFinished); // only does anything during a lesson drill
 }
 
 function handleNoteOff(note) {

@@ -1,0 +1,35 @@
+# Pachelbel's Canon: smooth right-hand chords (inversions, so the hand barely moves)
+# over the famous bass line. Played twice.
+title: Pachelbel's Canon (chords and bass)
+key: 0
+time: 4/4
+tempo: 70
+clef1: G
+clef2: F
+bar 1
+  rh1: C4+E4+G4:h B3+D4+G4:h
+  lh1: C3:h G2:h
+bar 2
+  rh1: C4+E4+A4:h B3+E4+G4:h
+  lh1: A2:h E2:h
+bar 3
+  rh1: C4+F4+A4:h C4+E4+G4:h
+  lh1: F2:h C2:h
+bar 4
+  rh1: C4+F4+A4:h B3+D4+G4:h
+  lh1: F2:h G2:h
+bar 5
+  rh1: C4+E4+G4:h B3+D4+G4:h
+  lh1: C3:h G2:h
+bar 6
+  rh1: C4+E4+A4:h B3+E4+G4:h
+  lh1: A2:h E2:h
+bar 7
+  rh1: C4+F4+A4:h C4+E4+G4:h
+  lh1: F2:h C2:h
+bar 8
+  rh1: C4+F4+A4:h B3+D4+G4:h
+  lh1: F2:h G2:h
+bar 9
+  rh1: C4+E4+G4:w
+  lh1: C3:w

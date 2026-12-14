@@ -1,0 +1,55 @@
+# Amazing Grace: the tune in the right hand, C, F and G7 chords in the left, one per bar.
+title: Amazing Grace (with chords)
+key: 0
+time: 3/4
+tempo: 66
+clef1: G
+clef2: F
+bar 1
+  rh1: r:h G3:q
+  lh1: r:h.
+bar 2
+  rh1: C4:h E4:e C4:e
+  lh1: C3+E3+G3:h.
+bar 3
+  rh1: E4:h D4:q
+  lh1: C3+E3+G3:h.
+bar 4
+  rh1: C4:h A3:q
+  lh1: C3+F3+A3:h.
+bar 5
+  rh1: G3:h G3:q
+  lh1: C3+E3+G3:h.
+bar 6
+  rh1: C4:h E4:e C4:e
+  lh1: C3+E3+G3:h.
+bar 7
+  rh1: E4:h D4:q
+  lh1: B2+F3+G3:h.
+bar 8
+  rh1: G4:h.~
+  lh1: B2+F3+G3:h.
+bar 9
+  rh1: G4:h E4:q
+  lh1: B2+F3+G3:h.
+bar 10
+  rh1: G4:h E4:e C4:e
+  lh1: C3+E3+G3:h.
+bar 11
+  rh1: E4:h D4:q
+  lh1: C3+E3+G3:h.
+bar 12
+  rh1: C4:h A3:q
+  lh1: C3+F3+A3:h.
+bar 13
+  rh1: G3:h G3:q
+  lh1: C3+E3+G3:h.
+bar 14
+  rh1: C4:h E4:e C4:e
+  lh1: C3+E3+G3:h.
+bar 15
+  rh1: E4:h D4:q
+  lh1: B2+F3+G3:h.
+bar 16
+  rh1: C4:h.
+  lh1: C3+E3+G3:h.

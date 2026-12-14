@@ -1,0 +1,39 @@
+# Au Clair de la Lune (French folk song), in the bass clef for the left hand.
+title: Au Clair de la Lune (left hand)
+key: 0
+time: 4/4
+tempo: 90
+staves: 1
+clef1: F
+bar 1
+  rh1: F3:q F3:q F3:q G3:q
+bar 2
+  rh1: A3:h G3:h
+bar 3
+  rh1: F3:q A3:q G3:q G3:q
+bar 4
+  rh1: F3:w
+bar 5
+  rh1: F3:q F3:q F3:q G3:q
+bar 6
+  rh1: A3:h G3:h
+bar 7
+  rh1: F3:q A3:q G3:q G3:q
+bar 8
+  rh1: F3:w
+bar 9
+  rh1: G3:q G3:q G3:q G3:q
+bar 10
+  rh1: D3:h D3:h
+bar 11
+  rh1: G3:q F3:q E3:q D3:q
+bar 12
+  rh1: C3:w
+bar 13
+  rh1: F3:q F3:q F3:q G3:q
+bar 14
+  rh1: A3:h G3:h
+bar 15
+  rh1: F3:q A3:q G3:q G3:q
+bar 16
+  rh1: F3:w

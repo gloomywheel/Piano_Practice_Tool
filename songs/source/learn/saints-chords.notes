@@ -1,0 +1,55 @@
+# When the Saints Go Marching In: the tune in the right hand, C, F and G7 chords in the left.
+title: When the Saints Go Marching In (with chords)
+key: 0
+time: 4/4
+tempo: 100
+clef1: G
+clef2: F
+bar 1
+  rh1: r:q C4:q E4:q F4:q
+  lh1: C3+E3+G3:w
+bar 2
+  rh1: G4:w
+  lh1: C3+E3+G3:w
+bar 3
+  rh1: r:q C4:q E4:q F4:q
+  lh1: C3+E3+G3:w
+bar 4
+  rh1: G4:w
+  lh1: C3+E3+G3:w
+bar 5
+  rh1: r:q C4:q E4:q F4:q
+  lh1: C3+E3+G3:w
+bar 6
+  rh1: G4:h E4:h
+  lh1: C3+E3+G3:w
+bar 7
+  rh1: C4:h E4:h
+  lh1: C3+E3+G3:w
+bar 8
+  rh1: D4:w
+  lh1: B2+F3+G3:w
+bar 9
+  rh1: r:q E4:q E4:q D4:q
+  lh1: B2+F3+G3:w
+bar 10
+  rh1: C4:h. C4:q
+  lh1: C3+E3+G3:w
+bar 11
+  rh1: E4:h G4:q G4:q
+  lh1: C3+E3+G3:w
+bar 12
+  rh1: F4:w
+  lh1: C3+F3+A3:w
+bar 13
+  rh1: r:h E4:q F4:q
+  lh1: C3+E3+G3:w
+bar 14
+  rh1: G4:h E4:h
+  lh1: C3+E3+G3:w
+bar 15
+  rh1: C4:h D4:h
+  lh1: C3+E3+G3:h B2+F3+G3:h
+bar 16
+  rh1: C4:w
+  lh1: C3+E3+G3:w

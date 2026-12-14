@@ -123,9 +123,10 @@ export function createTempoMode(score, keyboard, onChange) {
       score.goTo(timeline[0]?.time ?? 0);
 
       // A chord adds one entry per note: each note is scored on its own.
+      // (If both hands play the same key at once, it's one key press, so it only counts once.)
       expected = [];
       for (const step of timeline) {
-        for (const note of step.notes) {
+        for (const note of new Set(step.notes)) {
           expected.push({ note, seconds: step.seconds, status: 'waiting' });
         }
       }

@@ -12,6 +12,8 @@
 //               ticks the lesson; tempo-mode runs save your best speed.
 //               A song lesson with "bars" is one section: those bars are set as a segment that loops,
 //               and each time round (a "lap") is scored on its own.
+//               A song lesson with mode: 'tempo' (the rhythm unit's songs) opens in tempo mode instead,
+//               and a run with enough notes on time ticks it.
 // Results are saved in your progress (progress.js).
 
 import { UNITS, ALL_LESSONS } from './curriculum.js';
@@ -142,7 +144,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     const example = card.example;
     const xml = example.rhythm
       ? rhythmXml({ title: '', pattern: example.rhythm, time: example.time, counts: true })
-      : drillXml({ title: '', clef: example.clef, sequence: example.notes, labels: example.labels, fifths: example.fifths });
+      : drillXml({ title: '', clef: example.clef, sequence: example.notes, labels: example.labels, fifths: example.fifths, symbols: example.symbols ?? null });
     const osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(panel.querySelector('.card-example'), {
       backend: 'svg', autoResize: false, drawTitle: false, drawPartNames: false, drawMeasureNumbers: false,
     });
@@ -173,7 +175,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     lastWait = { correct: 0, wrong: 0 };
 
     if (l.kind === 'song') {
-      await openSong(l.file, { mode: 'wait', bars: l.bars ?? null });
+      await openSong(l.file, { mode: l.mode ?? 'wait', bpm: l.bpm ?? null, bars: l.bars ?? null });
       keyboard.setTargetsVisible(false);
       waitRunning = true;
       onChange();
@@ -187,8 +189,15 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
       return;
     }
 
-    sequence = pickNotes(l.notes, l.count);
-    await openSong({ name: `${l.id}.musicxml`, text: drillXml({ title: l.title, clef: l.clef, sequence }) }, { mode: 'wait' });
+    // Chord drills: "chords" maps each chord's notes to its name, e.g. { 'C4+E4+G4': 'C' }.
+    // With fromNames, only the names are shown and you work out the notes.
+    sequence = pickNotes(l.chords ? Object.keys(l.chords) : l.notes, l.count);
+    const text = drillXml({
+      title: l.title, clef: l.clef, sequence,
+      symbols: l.fromNames ? sequence.map((chord) => l.chords[chord]) : null,
+      hideNotes: Boolean(l.fromNames),
+    });
+    await openSong({ name: `${l.id}.musicxml`, text }, { mode: 'wait' });
     index = 0;
     clean = 0;
     wrongPresses = 0;
@@ -275,6 +284,19 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     }
     const { newBest } = progress.recordTempo(lesson.id, { bpm, accuracy, passMark: lesson.passMark });
     const best = progress.song(lesson.id)?.bestTempo;
+    if (lesson.mode === 'tempo') {
+      // Songs in the rhythm unit are ticked by playing them in time.
+      const result = progress.recordLesson(lesson.id, { accuracy, secondsPerNote: null, passMark: lesson.passMark });
+      showResults({
+        headline,
+        detail: result.passed
+          ? 'Well played! Try it faster: move the speed slider up a little and press Start.'
+          : 'Count along with the clicks, and try it a little slower if you need to (the speed slider).',
+        passed: result.passed,
+        newBest: result.newBest || newBest,
+      });
+      return;
+    }
     showResults({
       headline,
       detail: (best ? `Your best speed with ${lesson.passMark}% on time: ${best} BPM.` : '') +
@@ -355,11 +377,21 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     get songInfo() {
       return `🎵 ${lesson.title}: read the music and play it` + (keysShown ? '' : ' (stuck? press 👁 Show keys)');
     },
+    // Shown under the toolbar for a song lesson in tempo mode.
+    get songTempoInfo() {
+      return `🎵 ${lesson.title}: count along with the clicks and play in time · ` +
+        `${lesson.passMark}% on time to pass` + (keysShown ? '' : ' · stuck? press 👁 Show keys');
+    },
 
     // What to show in the toolbar during a drill.
     get message() {
-      const position = `${lesson.title}: play the note you see (${index + 1} of ${sequence.length}).`;
-      return hinted ? `${position} Hint: it's ${sequence[index]}.` : `${position} Stuck? Press Hint.`;
+      const what = lesson.fromNames ? 'play the chord named above the staff, root from middle C up'
+        : lesson.chords ? 'play the chord you see (all its notes)' : 'play the note you see';
+      const position = `${lesson.title}: ${what} (${index + 1} of ${sequence.length}).`;
+      const answer = lesson.chords
+        ? `${lesson.chords[sequence[index]]}: ${sequence[index].split('+').join(' + ')}`
+        : sequence[index];
+      return hinted ? `${position} Hint: it's ${answer}.` : `${position} Stuck? Press Hint.`;
     },
     get scoreHtml() {
       return `<span class="good">✓ ${clean}</span> <span class="bad">✗ ${wrongPresses}</span>`;
@@ -369,15 +401,16 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
       return `🥁 ${lesson.title}: play ${lesson.note ?? 'G4'} for every note · ${lesson.bpm} BPM · pass at ${lesson.passMark}%`;
     },
 
-    // main.js tells us how each note you played went in wait mode: 'correct' or 'wrong'.
-    noteResult(result) {
+    // main.js tells us how each note you played went in wait mode: 'correct' or 'wrong',
+    // and whether it finished the step (for a chord, the last of its notes).
+    noteResult(result, stepFinished = true) {
       if (!active) return;
       if (result === 'wrong') {
         missed = true;
         wrongPresses++;
         return;
       }
-      if (result !== 'correct') return;
+      if (result !== 'correct' || !stepFinished) return;
       times.push((performance.now() - stepStart) / 1000);
       if (!missed && !hinted) clean++;
       index++;
