@@ -30,6 +30,12 @@
       <span id="tempo-controls" hidden title="Speed of the opening. Where the music changes tempo, it speeds up or slows down from there by the same amount.">
         <input type="range" id="bpm-slider" min="30" max="200" value="80">
         <span id="bpm-label">80 BPM</span>
+        <select id="metronome-select" title="Clicks on every beat; the first beat of each bar is higher">
+          <option value="on">Metronome: on</option>
+          <option value="count-in">Metronome: count-in only</option>
+          <option value="off">Metronome: off</option>
+        </select>
+        <input type="range" id="metronome-volume" min="5" max="100" value="50" title="Metronome volume">
       </span>
 
       <button id="start-button">▶ Start</button>

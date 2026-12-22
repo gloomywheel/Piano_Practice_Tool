@@ -253,6 +253,23 @@ export function createScore(container) {
       return osmd.Sheet.SourceMeasures.map((bar) => bar.AbsoluteTimestamp.RealValue);
     },
 
+    // Every beat in the song, for the metronome: [{ time, accent }, …], time in whole notes.
+    // "accent" = the first beat of a bar. In 3/4 there are three to a bar, in 6/8 six.
+    beats() {
+      const list = [];
+      osmd.Sheet.SourceMeasures.forEach((bar, i) => {
+        const signature = bar.ActiveTimeSignature;
+        const beat = 1 / (signature?.Denominator || 4);
+        const start = bar.AbsoluteTimestamp.RealValue;
+        const length = bar.Duration.RealValue;
+        // A short first bar (a pickup) is the END of a bar, so its first beat isn't "one".
+        const pickup = i === 0 && signature && length < signature.RealValue - 1e-6;
+        const count = Math.round(length / beat);
+        for (let b = 0; b < count; b++) list.push({ time: start + b * beat, accent: b === 0 && !pickup });
+      });
+      return list;
+    },
+
     // A bar found by its printed number: { number, start, end } (in whole notes), or null.
     barByNumber(number) {
       const bar = osmd.Sheet.SourceMeasures.find((b) => b.MeasureNumber === number);

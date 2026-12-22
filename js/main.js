@@ -5,6 +5,7 @@ import { startMidiInput, startComputerKeyboardInput } from './input.js';
 import { createScore } from './score.js';
 import { createWaitMode } from './wait-mode.js';
 import { createTempoMode } from './tempo-mode.js';
+import { createMetronome } from './metronome.js';
 import { noteName } from './notes.js';
 import { createEditor } from './edit.js';
 import { canSaveFiles, openSongFile, getSaveHandle, saveSongFile } from './song-file.js';
@@ -19,7 +20,8 @@ const $ = (id) => document.getElementById(id); // short way to write document.ge
 const keyboard = createKeyboard($('keyboard'));
 const score = createScore($('score'));
 const waitMode = createWaitMode(score, keyboard, updateToolbar);
-const tempoMode = createTempoMode(score, keyboard, updateToolbar);
+const metronome = createMetronome(); // the clicks in tempo mode
+const tempoMode = createTempoMode(score, keyboard, metronome, updateToolbar);
 const dynamics = createDynamics($('dynamics')); // how loud and how evenly you play
 const loudness = createLoudnessGuide(); // how hard to press each note (only some songs have this)
 const pedal = createPedal($('pedal-info')); // when to use the sustain pedal (only some songs have this)
@@ -265,6 +267,23 @@ $('bpm-slider').addEventListener('input', (event) => {
   $('bpm-label').textContent = `${event.target.value} BPM`;
 });
 $('bpm-slider').addEventListener('change', (event) => event.target.blur());
+
+// The metronome's setting and volume, remembered in this browser between visits.
+for (const [id, name] of [['metronome-select', 'setting'], ['metronome-volume', 'volume']]) {
+  const control = $(id);
+  const saved = localStorage.getItem(`piano-${id}`);
+  if (saved !== null) control.value = saved;
+  const apply = () => {
+    metronome[name] = name === 'volume' ? Number(control.value) / 100 : control.value;
+    $('metronome-volume').hidden = $('metronome-select').value === 'off';
+  };
+  apply();
+  control.addEventListener('input', () => {
+    apply();
+    localStorage.setItem(`piano-${id}`, control.value);
+  });
+  control.addEventListener('change', () => control.blur());
+}
 
 // ---------- Loading songs ----------
 

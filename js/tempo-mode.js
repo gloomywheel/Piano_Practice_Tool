@@ -12,14 +12,16 @@
 
 const HIT_WINDOW = 0.15;  // seconds early or late that still counts as "on time"
 const COUNT_IN_BEATS = 4; // beats of "get ready" before the music starts (3 when you go again in a segment)
+const LEAD_IN = 0.3;      // seconds before the count-in, so the sound has time to start up
 
-export function createTempoMode(score, keyboard, onChange) {
+export function createTempoMode(score, keyboard, metronome, onChange) {
   let phase = 'idle';  // 'idle' -> 'count-in' -> 'playing' -> 'done'
-  let timeline = [];   // every cursor position: { seconds, notes }
+  let timeline = [];   // every cursor position: { seconds, time, notes, wholeNote }
   let expected = [];   // every note you should play: { note, seconds, time, status }
   let cursorIndex = 0; // which timeline entry the cursor is on
   let songStart = 0;   // clock time (in seconds) when the first note is due
   let beatLength = 0;  // seconds per beat
+  let countInBeats = 0; // how many beats this run counts in
   let countdown = 0;
   let stats = { hit: 0, missed: 0, extra: 0, total: 0 };
   let frameRequest = null;
@@ -36,11 +38,12 @@ export function createTempoMode(score, keyboard, onChange) {
   // Runs once per screen refresh (about 60 times a second) while playing.
   function tick() {
     const now = songTime();
+    metronome.play(now);
 
     if (now < 0) {
       // Still counting in: show 4, 3, 2, 1.
       phase = 'count-in';
-      countdown = Math.ceil(-now / beatLength);
+      countdown = Math.min(Math.ceil(-now / beatLength), countInBeats);
     } else {
       phase = 'playing';
 
@@ -62,6 +65,7 @@ export function createTempoMode(score, keyboard, onChange) {
       // Every note is either hit or missed: the song is over.
       if (expected.every((item) => item.status !== 'waiting')) {
         phase = 'done';
+        metronome.stop();
         if (holdAtStart && timeline.length > 0) {
           // Back to the first note of the segment, ready to go again.
           score.goTo(timeline[0].time);
@@ -78,7 +82,22 @@ export function createTempoMode(score, keyboard, onChange) {
     frameRequest = requestAnimationFrame(tick); // run tick again on the next screen refresh
   }
 
+  // Every click of this run: the count-in, then the beats from "from" up to "to".
+  function clicksFor(countIn, from, to) {
+    const clicks = [];
+    for (let i = countIn; i > 0; i--) clicks.push({ seconds: -i * beatLength, accent: i === countIn });
+    let i = 0; // the last cursor position at or before the beat
+    for (const { time, accent } of score.beats()) {
+      if (timeline.length === 0 || time < from - 1e-9 || time >= to - 1e-9) continue;
+      while (i + 1 < timeline.length && timeline[i + 1].time <= time + 1e-9) i++;
+      const seconds = timeline[i].seconds + (time - timeline[i].time) * timeline[i].wholeNote;
+      if (seconds > -1e-6) clicks.push({ seconds, accent });
+    }
+    return clicks;
+  }
+
   function stop() {
+    metronome.stop();
     if (frameRequest !== null) cancelAnimationFrame(frameRequest);
     frameRequest = null;
   }
@@ -92,9 +111,6 @@ export function createTempoMode(score, keyboard, onChange) {
     start(bpm, { from = 0, to = Infinity, countIn = COUNT_IN_BEATS, hold = false } = {}) {
       stop();
       holdAtStart = hold;
-
-      // One beat = one quarter note, and a whole note is 4 quarter notes.
-      beatLength = 60 / bpm;
 
       // The slider sets the speed of the opening. If the music changes tempo later
       // (say from 115 to 90), it changes by the same proportion at your speed:
@@ -113,7 +129,8 @@ export function createTempoMode(score, keyboard, onChange) {
           const barBpm = (previous.bpm || writtenStart) * speed;
           seconds += (step.time - previous.time) * 4 * (60 / barBpm);
         }
-        return { seconds, time: step.time, notes: step.notes };
+        const wholeNote = (4 * 60) / ((step.bpm || writtenStart) * speed); // seconds per whole note here
+        return { seconds, time: step.time, notes: step.notes, wholeNote };
       });
 
       // Playing only part of the song: keep just the steps from "from" up to "to",
@@ -121,6 +138,9 @@ export function createTempoMode(score, keyboard, onChange) {
       timeline = timeline.filter((step) => step.time >= from - 1e-9 && step.time < to - 1e-9);
       const offset = timeline[0]?.seconds ?? 0;
       for (const step of timeline) step.seconds -= offset;
+
+      // The count-in goes at the speed of the bar you start in. One beat = a quarter of a whole note.
+      beatLength = timeline.length > 0 ? timeline[0].wholeNote / 4 : 60 / bpm;
       score.goTo(timeline[0]?.time ?? 0);
 
       // A chord adds one entry per note: each note is scored on its own.
@@ -137,8 +157,10 @@ export function createTempoMode(score, keyboard, onChange) {
       keyboard.setTargets(timeline[0]?.notes ?? [], timeline[0]?.time);
 
       // The first note is due after the count-in.
-      songStart = performance.now() / 1000 + countIn * beatLength;
+      songStart = performance.now() / 1000 + LEAD_IN + countIn * beatLength;
+      countInBeats = countIn;
       phase = 'count-in';
+      metronome.start(clicksFor(countIn, timeline[0]?.time ?? 0, to), songTime());
       frameRequest = requestAnimationFrame(tick);
     },
 
