@@ -63,3 +63,23 @@ A note is `pitch:length`.
 ```
 
 Example: `rh1: r:q F4:q E4:q. D4:e`
+
+# How hard to press each note (`songs/obaachan-loudness.json`)
+
+The numbers on the keys (1 = barely touching, 127 = as hard as you can) come from this file. Each line is one note: `[when, which key, how hard]`, with "when" counted in whole notes from the start of the song and middle C = 60. You can change any number by hand.
+
+They're an estimate of how rach3master plays it (youtube.com/watch?v=0zul20pnWME):
+
+- **Measured:** how the loudness rises and falls through the piece. The recording was matched to the sheet music, then its loudness was read off at every note.
+- **Partly guessed:** the balance between notes played at the same moment. The tune (the top note) is set a bit louder and the notes underneath a bit softer, as pianists usually do.
+- A recording can't tell us the exact force he used, so everything is rounded to the nearest 5 and set so that his loudest passages are around 105 to 120. Follow the shape rather than the exact numbers.
+
+To give another song numbers, make a file like it and add it to the list at the top of `js/loudness-guide.js`.
+
+# When to use the sustain pedal (`songs/obaachan-pedal.json`)
+
+Each line is `[press, lift]` in whole notes from the start: bar 1 starts at 0, bar 2 at 1, and halfway through bar 2 is 1.5. The blue line under the music is drawn from it.
+
+It's worked out from the notes, not copied from printed pedal marks: the pedal changes when the left hand starts a new harmony (usually every bar, sometimes halfway through), and stays down while low notes are held over. Trust your ears and any marks on your printed sheet over this, and change the times here if something sounds muddy.
+
+To give another song a pedal guide, make a file like it and add it to the list at the top of `js/pedal.js`.

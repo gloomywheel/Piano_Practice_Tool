@@ -8,6 +8,9 @@ import { createTempoMode } from './tempo-mode.js';
 import { noteName } from './notes.js';
 import { createEditor } from './edit.js';
 import { canSaveFiles, openSongFile, getSaveHandle, saveSongFile } from './song-file.js';
+import { createDynamics } from './dynamics.js';
+import { createLoudnessGuide } from './loudness-guide.js';
+import { createPedal } from './pedal.js';
 import { createProgress } from './progress.js';
 import { createLearn } from './learn/lesson-panel.js';
 
@@ -17,6 +20,9 @@ const keyboard = createKeyboard($('keyboard'));
 const score = createScore($('score'));
 const waitMode = createWaitMode(score, keyboard, updateToolbar);
 const tempoMode = createTempoMode(score, keyboard, updateToolbar);
+const dynamics = createDynamics($('dynamics')); // how loud and how evenly you play
+const loudness = createLoudnessGuide(); // how hard to press each note (only some songs have this)
+const pedal = createPedal($('pedal-info')); // when to use the sustain pedal (only some songs have this)
 const progress = createProgress(); // remembers lessons, best scores and practice time between visits
 const learn = createLearn({
   panel: $('learn-panel'),
@@ -47,6 +53,7 @@ let undoHistory = [];    // the song's text before each edit, newest last
 // ---------- Toolbar ----------
 
 function updateToolbar() {
+  drawPedalInfo();
   // Show only the controls that make sense right now.
   const tempoRunning = mode === 'tempo' && ['count-in', 'playing'].includes(tempoMode.phase);
   $('tempo-controls').hidden = mode !== 'tempo';
@@ -63,7 +70,9 @@ function updateToolbar() {
   $('undo-button').hidden = mode !== 'wait' || undoHistory.length === 0;
   $('edit-info').textContent = editMessage;
   // Drills have a Hint button; song lessons have a Show keys / Hide keys switch in the same place.
-  $('hint-button').hidden = !learn.active && !learn.song;
+  $('hint-button').hidden = learn.touch || (!learn.active && !learn.song);
+  $('pictures-button').hidden = !learn.canShowPictures;
+  $('pictures-button').textContent = learn.picturesShown ? '🎼 Hide notes on keys' : '🎼 Show notes on keys';
   $('hint-button').textContent = learn.active ? '💡 Hint' : learn.keysShown ? '🙈 Hide keys' : '👁 Show keys';
 
   // During a lesson drill, hide the buttons that would jump around or change the music.
@@ -107,7 +116,7 @@ function updateToolbar() {
     $('target-info').textContent = waitMode.finished
       ? '🎉 Finished! Press Start to play again.'
       : learn.answersHidden
-        ? learn.songInfo // song lessons: read it from the music, not from here
+        ? learn.songInfo + aimText() // song lessons: read it from the music, not from here
         : 'Play: ' + waitMode.remainingTargets.map(noteName).join(' + ');
     learn.waitUpdate(waitMode.finished, waitMode.stats, { segment: Boolean(segment), laps: waitMode.laps });
     return;
@@ -152,14 +161,34 @@ function updateToolbar() {
   $('target-info').textContent = messages[tempoMode.phase];
 }
 
+// What to do with the pedal where the cursor is now, and what your foot is doing.
+function drawPedalInfo() {
+  pedal.draw(songLoaded && !learn.active && !score.isAtEnd() ? score.currentTime() : null);
+}
+
+// With the keys hidden you can't see the numbers on them, so say roughly how hard to press this step.
+function aimText() {
+  const numbers = waitMode.remainingTargets
+    .map((note) => loudness.at(score.currentTime(), note))
+    .filter((number) => number !== null);
+  if (numbers.length === 0) return '';
+  const softest = Math.min(...numbers);
+  const loudest = Math.max(...numbers);
+  return ` · how hard: ${softest === loudest ? softest : `${softest} to ${loudest}`}`;
+}
+
 // ---------- Notes you play ----------
 
-function handleNoteOn(note, timeStamp) {
+// "velocity" is how hard you played (1 to 127); it's missing for computer keys.
+function handleNoteOn(note, timeStamp, velocity) {
   keyboard.press(note);
   progress.notePlayed(); // counts towards today's practice time
   // In a lesson drill, the note you played isn't shown (seeing "You played: E4" would tell you the answer).
   $('last-note').textContent = learn.answersHidden ? '' : `You played: ${noteName(note)}`;
-  if (!songLoaded) return;
+  if (!songLoaded) {
+    dynamics.noteOn(note, velocity); // free playing
+    return;
+  }
 
   // After pressing Edit, this key changes the music instead of being checked.
   if (editing) {
@@ -168,12 +197,25 @@ function handleNoteOn(note, timeStamp) {
     return;
   }
 
+  // Where the cursor is now. (A right note moves it on, so look before asking.)
+  const timeBefore = score.currentTime();
+
   // Ask the current mode whether this note was right. It answers 'correct', 'wrong' or null.
   const result = mode === 'wait'
     ? waitMode.noteOn(note)
     : tempoMode.noteOn(note, timeStamp);
   if (result) keyboard.markResult(note, result);
-  learn.noteResult(result, mode === 'wait' && waitMode.stepFinished); // only does anything during a lesson drill
+  if (result === 'correct') {
+    pedal.notePlayed(mode === 'wait' ? timeBefore : tempoMode.lastHitTime, timeStamp);
+    drawPedalInfo();
+  }
+  // Wrong notes are often just brushed by accident, so they don't count for evenness.
+  // Loud-and-soft lessons have their own display.
+  if (result !== 'wrong' && !learn.touch) {
+    const time = mode === 'wait' ? timeBefore : tempoMode.lastHitTime;
+    dynamics.noteOn(note, velocity, result === 'correct' ? loudness.at(time, note) : null);
+  }
+  learn.noteResult(result, mode === 'wait' && waitMode.stepFinished, note, velocity); // only does anything during a lesson drill
 }
 
 function handleNoteOff(note) {
@@ -182,6 +224,9 @@ function handleNoteOff(note) {
 
 startMidiInput(handleNoteOn, handleNoteOff, (message) => {
   $('status').textContent = message;
+}, (isDown, timeStamp) => {
+  pedal.moved(isDown, timeStamp);
+  drawPedalInfo();
 });
 
 startComputerKeyboardInput(handleNoteOn, handleNoteOff, (baseNote) => {
@@ -194,6 +239,8 @@ startComputerKeyboardInput(handleNoteOn, handleNoteOff, (baseNote) => {
 // Wait mode begins straight away; tempo mode waits for you to press Start.
 function prepareMode() {
   editing = false;
+  dynamics.reset();
+  pedal.reset();
   tempoMode.stop();
   tempoStartTime = 0;
   waitMode.setSegment(segment);
@@ -258,9 +305,13 @@ async function loadSong(fileOrUrl, handle = null, { fromLesson = false } = {}) {
   $('target-info').textContent = 'Loading…';
   try {
     const song = await readSong(fileOrUrl);
+    await pedal.load(song.name);
+    score.setPedal(pedal.spans);
     await score.load(song.data);
     songLoaded = true;
     songFileName = song.name;
+    await loudness.load(song.name);
+    keyboard.setLoudness(loudness.available ? loudness.at : null);
     fileHandle = handle;
     try {
       editor = song.text ? createEditor(song.text) : null;
@@ -317,6 +368,7 @@ async function openLessonSong(source, { mode: lessonMode = 'wait', bpm = null, b
 }
 
 $('learn-button').addEventListener('click', () => learn.showMenu());
+$('pictures-button').addEventListener('click', () => learn.togglePictures());
 $('hint-button').addEventListener('click', () => (learn.active ? learn.hint() : learn.toggleKeys()));
 
 // ---------- Editing notes ----------
@@ -408,6 +460,8 @@ $('example-select').addEventListener('change', (event) => {
 
 // Start tempo mode: from the segment's first bar if there is one, otherwise from where you clicked.
 function startTempo(countIn) {
+  dynamics.reset();
+  pedal.reset();
   runRecorded = false;
   tempoMode.start(Number($('bpm-slider').value), {
     from: segment ? segment.from : tempoStartTime,
@@ -420,8 +474,13 @@ function startTempo(countIn) {
 $('start-button').addEventListener('click', () => {
   if (learn.active) return learn.retry(); // in a drill, Start = start again with new notes
   if (!songLoaded || picking) return;
-  if (mode === 'wait') waitMode.start();
-  else startTempo(4);
+  if (mode === 'wait') {
+    dynamics.reset();
+    pedal.reset();
+    waitMode.start();
+  } else {
+    startTempo(4);
+  }
 });
 
 // The Segment button: choose bars (click the first, then the last), or turn the segment off.

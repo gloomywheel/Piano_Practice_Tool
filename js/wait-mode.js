@@ -34,7 +34,7 @@ export function createWaitMode(score, keyboard, onChange) {
     }
     targets = new Set(score.isAtEnd() ? [] : score.notesUnderCursor());
     hit = new Set();
-    keyboard.setTargets([...targets]);
+    keyboard.setTargets([...targets], score.currentTime());
     onChange();
   }
 

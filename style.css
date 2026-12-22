@@ -91,6 +91,50 @@ body {
   color: #7cc4ff;
 }
 
+/* How loud your latest notes were (dynamics.js): a little bar per note, then the words.
+   The widths are fixed so the rest of the row doesn't jump around as you play. */
+#dynamics {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.loudness-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 94px; /* 16 bars of 4px, with 2px between them */
+  height: 1.2rem;
+  border-bottom: 1px solid #555;
+}
+.loudness-bars i { width: 4px; background: #7cc4ff; }
+.loudness-bars i.stands-out { background: #ff9f43; }
+.loudness-level { min-width: 19em; }
+.loudness-level b { color: #ff9f43; }
+.evenness { color: #ccc; }
+
+/* Loud-and-soft lessons (learn/touch.js): a sideways bar for each hand. */
+#score-info:has(.touch-meter) { display: inline-flex; align-items: center; gap: 1rem; }
+.touch-meter { display: inline-flex; align-items: center; gap: 0.4rem; }
+.touch-meter .track { width: 110px; height: 0.7rem; background: #3a3a46; border-radius: 3px; overflow: hidden; }
+.touch-meter i { display: block; height: 100%; background: #7cc4ff; }
+.touch-meter b { min-width: 1.8em; }
+
+/* The sustain pedal (pedal.js): the toolbar text, and the line under the music (score.js). */
+#pedal-info { display: inline-flex; gap: 0.8rem; }
+#pedal-info .foot { min-width: 5.5em; color: #999; }
+#pedal-info .foot.down { color: #7cc4ff; }
+#pedal-info .pedal-now { color: #ffc94d; font-weight: bold; }
+#pedal-info .good { color: #5fd35f; }
+#pedal-info .bad { color: #ff6b6b; }
+.pedal-line {
+  position: absolute;
+  height: 7px;
+  box-sizing: border-box;
+  border-bottom: 3px solid rgba(40, 120, 220, 0.65);
+  pointer-events: none;
+}
+.pedal-line.press { border-left: 3px solid rgba(40, 120, 220, 0.65); }
+
 /* ---- Keyboard ----
    Every key is positioned absolutely inside #keyboard.
    keyboard.js sets each key's "left" and "width" in percent, so the keyboard stretches to fit. */
@@ -121,15 +165,75 @@ body {
   z-index: 2; /* black keys sit on top of white keys */
 }
 
-/* Little "C4" labels on the C keys so you can find your place. */
+/* The letter on every key. The Cs have a small octave number too, so you can find your place. */
 .key .label {
   position: absolute;
-  bottom: 4px;
+  bottom: 3px;
+  left: 0;
   width: 100%;
   text-align: center;
-  font-size: 0.6rem;
-  color: #999;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: #555;
 }
+.key .label sub { font-size: 0.7em; line-height: 0; color: #999; }
+.key.black .label {
+  font-size: 0.55rem;
+  color: #ccc;
+}
+
+/* How hard to press a key you should play next, 1 to 127. It's wider than a black key, so it sticks out. */
+.key .loudness {
+  position: absolute;
+  bottom: 1.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #1e1e24;
+  color: #ffd970;
+  font-size: 0.68rem;
+  font-weight: bold;
+}
+.key.black .loudness { bottom: 1.25rem; }
+
+/* ---- Zoomed-in piano (lesson drills) ----
+   Fewer, bigger keys, each with a drawing of its note on the staff (staff-picture.js). */
+.zoomed-piano #top { height: 45vh; }
+.zoomed-piano #score-area { height: 55vh; }
+.zoomed-piano .key.black { height: 45%; }
+.zoomed-piano .key .label { font-size: 1rem; }
+.zoomed-piano .key.black .label { font-size: 0.8rem; }
+.staff-picture {
+  position: absolute;
+  top: 47%; /* just below the black keys */
+  bottom: 1.6rem;
+  left: 0;
+  right: 0;
+}
+.staff-picture svg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+.staff-picture svg:first-child { left: 0; width: 100%; }
+.staff-picture svg:last-child { left: 50%; transform: translateX(-50%); }
+.staff-lines line { stroke: #777; stroke-width: 1px; }
+
+/* You pressed a key that's off the edge of the zoomed-in piano. */
+#keyboard.too-low::after,
+#keyboard.too-high::after {
+  position: absolute;
+  top: 0.5rem;
+  z-index: 3;
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  background: #c42b2b;
+  color: #fff;
+  font-size: 0.9rem;
+}
+#keyboard.too-low::after { content: '◀ too low'; left: 0.5rem; }
+#keyboard.too-high::after { content: 'too high ▶'; right: 0.5rem; }
 
 /* A key the music says to play next. */
 .key.white.target { background: #ffd970; }
@@ -207,6 +311,9 @@ body {
 
 .learn-box h2 { margin: 0.3rem 0; }
 .learn-box h3 { margin: 1.2rem 0 0.4rem; color: #ffc94d; }
+.learn-box h3 small { margin-left: 0.5rem; color: #aaa; font-weight: normal; }
+.learn-box h3 + .learn-help { margin: 0 0 0.4rem; }
+.learn-box .carry-on { background: #2a5a8a; border-color: #50a0ff; font-weight: bold; }
 
 .learn-box button {
   font: inherit;

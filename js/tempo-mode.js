@@ -16,7 +16,7 @@ const COUNT_IN_BEATS = 4; // beats of "get ready" before the music starts (3 whe
 export function createTempoMode(score, keyboard, onChange) {
   let phase = 'idle';  // 'idle' -> 'count-in' -> 'playing' -> 'done'
   let timeline = [];   // every cursor position: { seconds, notes }
-  let expected = [];   // every note you should play: { note, seconds, status }
+  let expected = [];   // every note you should play: { note, seconds, time, status }
   let cursorIndex = 0; // which timeline entry the cursor is on
   let songStart = 0;   // clock time (in seconds) when the first note is due
   let beatLength = 0;  // seconds per beat
@@ -24,6 +24,7 @@ export function createTempoMode(score, keyboard, onChange) {
   let stats = { hit: 0, missed: 0, extra: 0, total: 0 };
   let frameRequest = null;
   let holdAtStart = false; // when finished, go back to the first note and wait there (for segments)
+  let lastHitTime = null;  // where in the song the last right note was (whole notes from the start)
   let songSteps = null;    // score.buildTimeline(), kept so going again doesn't have to walk the song again
 
   // Seconds since the first note was due. Negative during the count-in.
@@ -47,7 +48,7 @@ export function createTempoMode(score, keyboard, onChange) {
       while (cursorIndex + 1 < timeline.length && timeline[cursorIndex + 1].seconds <= now) {
         cursorIndex++;
         score.next();
-        keyboard.setTargets(timeline[cursorIndex].notes);
+        keyboard.setTargets(timeline[cursorIndex].notes, timeline[cursorIndex].time);
       }
 
       // Any note whose time (plus the window) has passed without being played is missed.
@@ -64,7 +65,7 @@ export function createTempoMode(score, keyboard, onChange) {
         if (holdAtStart && timeline.length > 0) {
           // Back to the first note of the segment, ready to go again.
           score.goTo(timeline[0].time);
-          keyboard.setTargets(timeline[0].notes);
+          keyboard.setTargets(timeline[0].notes, timeline[0].time);
         } else {
           keyboard.setTargets([]);
         }
@@ -127,13 +128,13 @@ export function createTempoMode(score, keyboard, onChange) {
       expected = [];
       for (const step of timeline) {
         for (const note of new Set(step.notes)) {
-          expected.push({ note, seconds: step.seconds, status: 'waiting' });
+          expected.push({ note, seconds: step.seconds, time: step.time, status: 'waiting' });
         }
       }
 
       stats = { hit: 0, missed: 0, extra: 0, total: expected.length };
       cursorIndex = 0;
-      keyboard.setTargets(timeline[0]?.notes ?? []);
+      keyboard.setTargets(timeline[0]?.notes ?? [], timeline[0]?.time);
 
       // The first note is due after the count-in.
       songStart = performance.now() / 1000 + countIn * beatLength;
@@ -169,6 +170,7 @@ export function createTempoMode(score, keyboard, onChange) {
 
       if (match) {
         match.status = 'hit';
+        lastHitTime = match.time;
         stats.hit++;
         onChange();
         return 'correct';
@@ -182,5 +184,6 @@ export function createTempoMode(score, keyboard, onChange) {
     get phase() { return phase; },
     get countdown() { return countdown; },
     get stats() { return stats; },
+    get lastHitTime() { return lastHitTime; },
   };
 }

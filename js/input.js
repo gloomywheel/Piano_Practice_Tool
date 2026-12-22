@@ -5,10 +5,13 @@
 // Both also pass along event.timeStamp: the exact moment (in milliseconds, on the same
 // clock as performance.now()) that the browser received the note. Tempo mode uses it
 // to score timing more accurately than "whenever our code got round to it".
+//
+// The real piano also passes along the velocity: how hard you played, 1 to 127.
+// Computer keys can't tell, so they leave it out.
 
 // ---------- Real piano, via Web MIDI ----------
 
-export async function startMidiInput(onNoteOn, onNoteOff, onStatus) {
+export async function startMidiInput(onNoteOn, onNoteOff, onStatus, onPedal) {
   if (!navigator.requestMIDIAccess) {
     onStatus('This browser has no Web MIDI. Use Chrome. Computer keys still work.');
     return;
@@ -27,9 +30,11 @@ export async function startMidiInput(onNoteOn, onNoteOff, onStatus) {
         input.onmidimessage = (event) => {
           const [status, note, velocity] = event.data;
           const command = status & 0xf0;
-          if (command === 0x90 && velocity > 0) onNoteOn(note, event.timeStamp);
+          if (command === 0x90 && velocity > 0) onNoteOn(note, event.timeStamp, velocity);
           else if (command === 0x80 || (command === 0x90 && velocity === 0)) onNoteOff(note);
-          // Everything else (pedal, active sensing…) is ignored for now.
+          // Control number 64 is the sustain pedal: 64 or more = down.
+          else if (command === 0xb0 && note === 64) onPedal(velocity >= 64, event.timeStamp);
+          // Everything else (active sensing…) is ignored for now.
         };
       }
       onStatus('MIDI: ' + inputs.map((input) => input.name).join(', '));

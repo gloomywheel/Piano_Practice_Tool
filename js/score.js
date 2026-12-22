@@ -130,6 +130,44 @@ export function createScore(container) {
     }
   }
 
+  // ----- The sustain pedal -----
+  // A line under the music for as long as the pedal is down, with a gap at every change.
+  let pedalSpans = []; // [[press, lift], …] in whole notes
+  let pedalLines = [];
+
+  function drawPedal() {
+    for (const line of pedalLines) line.remove();
+    pedalLines = [];
+    if (pedalSpans.length === 0 || !positions) return;
+    const page = osmd.cursor.cursorElement.parentElement;
+    if (getComputedStyle(page).position === 'static') page.style.position = 'relative';
+
+    for (const [press, lift] of pedalSpans) {
+      // The cursor stops while it's down, split up by line of music.
+      const lines = new Map();
+      positions.forEach((p, i) => {
+        if (p.time < press - 1e-3 || p.time >= lift - 1e-3) return;
+        const next = positions[i + 1];
+        const right = next && Math.abs(next.top - p.top) < 1 ? next.left : p.left + p.width + 20;
+        const line = lines.get(Math.round(p.top)) ?? { left: p.left, right, bottom: p.top + p.height };
+        line.right = Math.max(line.right, right);
+        lines.set(Math.round(p.top), line);
+      });
+      let first = true;
+      for (const line of lines.values()) {
+        const element = document.createElement('div');
+        // The little upright at the start shows where to press; a carried-on line has none.
+        element.className = first ? 'pedal-line press' : 'pedal-line';
+        first = false;
+        element.style.left = `${line.left + 8}px`;
+        element.style.top = `${line.bottom + 22}px`;
+        element.style.width = `${Math.max(line.right - line.left - 6, 4)}px`;
+        page.appendChild(element);
+        pedalLines.push(element);
+      }
+    }
+  }
+
   // When the window size changes, draw the music again to fit, then re-measure everything.
   // (Waiting until you stop resizing for a moment, so it doesn't redraw dozens of times.)
   let resizeTimer = null;
@@ -142,6 +180,7 @@ export function createScore(container) {
       goTo(time, false);
       positions = measurePositions();
       drawHighlight();
+      drawPedal();
     }, 300);
   });
 
@@ -158,6 +197,7 @@ export function createScore(container) {
       osmd.cursor.show();
       osmd.cursor.reset();     // put the cursor on the first note
       positions = measurePositions(); // takes about a second for a long song, so do it while "Loading…" shows
+      drawPedal();
     },
 
     goTo,
@@ -200,6 +240,11 @@ export function createScore(container) {
     highlight(range) {
       highlighted = range;
       drawHighlight();
+    },
+
+    // Draw when to hold the pedal: [[press, lift], …] in whole notes. It's drawn when the song loads.
+    setPedal(spans) {
+      pedalSpans = spans;
     },
 
     // When each bar starts, in whole notes from the start: [0, 1, 2, …] in 4/4.

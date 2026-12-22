@@ -1,24 +1,26 @@
 // lesson-panel.js — the Learn menu, and running a lesson.
 //
-// There are three kinds of lesson (see curriculum.js):
+// There are five kinds of lesson (see curriculum.js):
 //   - 'card':   a short explanation with a small example drawn underneath. "Got it" ticks it.
 //   - 'drill':  name-the-note practice. A short random "song" played in wait mode, with the answers
 //               hidden: no yellow keys and no "Play: C4" text. For each note we note down whether
 //               you got it right first time without a hint, and how long it took.
 //   - 'rhythm': one note played in different rhythms, in tempo mode. The score is how many
 //               notes you played on time.
+//   - 'touch':  a short tune where how hard you press is what counts (see touch.js). The keys are shown.
 //   - 'song':   a real piece, opened like any song. The keys aren't highlighted (you read the music),
 //               unless you press "Show keys". A full play-through in wait mode with enough notes right
 //               ticks the lesson; tempo-mode runs save your best speed.
 //               A song lesson with "bars" is one section: those bars are set as a segment that loops,
 //               and each time round (a "lap") is scored on its own.
-//               A song lesson with mode: 'tempo' (the rhythm unit's songs) opens in tempo mode instead,
+//               A song lesson with mode: 'tempo' (the "Song in time" lessons) opens in tempo mode instead,
 //               and a run with enough notes on time ticks it.
 // Results are saved in your progress (progress.js).
 
 import { UNITS, ALL_LESSONS } from './curriculum.js';
-import { drillXml, pickNotes } from './drill-xml.js';
+import { drillXml, pickNotes, parseNote } from './drill-xml.js';
 import { rhythmXml } from './rhythm-xml.js';
+import { touchXml, createTouchRun } from './touch.js';
 
 export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
   let lesson = null;    // the lesson running (or just finished), or null
@@ -34,6 +36,12 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
   let stepStart = 0;    // when this note appeared (performance.now(), in ms)
   let times = [];       // seconds taken for each note
 
+  // Drills: "notes on keys" draws each key's place on the staff on a zoomed-in piano.
+  // It starts on for a lesson you haven't passed yet, and off once you have (you can always switch it).
+  let picturesShown = false;
+
+  let touch = null;     // the loud-and-soft exercise running (from touch.js), or null
+
   let shownCard = null; // the explanation card on screen (cards don't change the lesson running)
 
   // Rhythm and song state
@@ -48,7 +56,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
 
   const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-  const KIND_ICONS = { card: '📖', drill: '🎯', rhythm: '🥁', song: '🎵' };
+  const KIND_ICONS = { card: '📖', drill: '🎯', rhythm: '🥁', touch: '🎚️', song: '🎵' };
 
   function statsLine() {
     return `🔥 ${progress.streak()}-day streak · ${progress.minutesToday()} min today · ` +
@@ -74,16 +82,26 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
             <span class="lesson-tip">${escapeHtml(l.tip)}</span>
           </button>`;
       }).join('');
-      return `<h3>${escapeHtml(unit.title)}</h3>${items}`;
+      const done = unit.lessons.filter((l) => progress.lesson(l.id)?.done).length;
+      return `<h3>${escapeHtml(unit.title)} <small>${done} of ${unit.lessons.length} done</small></h3>
+        <p class="learn-help">${escapeHtml(unit.about)}</p>${items}`;
     }).join('');
 
+    // The first lesson you haven't passed yet, so you don't have to hunt for it.
+    const next = ALL_LESSONS.find((l) => !progress.lesson(l.id)?.done);
+    const carryOn = next
+      ? `<button class="carry-on" data-action="start" data-id="${next.id}">▶ Carry on: ${KIND_ICONS[next.kind]} ${escapeHtml(next.title)}</button>`
+      : '';
+
     panel.innerHTML = `<div class="learn-box">
-        ${header('🎓 Learn to read music')}
+        ${header('🎓 Learn piano')}
         <p class="learn-stats">${statsLine()}</p>
+        ${carryOn}
         <p class="learn-help">📖 read a short explanation · 🎯 name-the-note drill: play each note you see
           (the keys aren't highlighted, so you have to read it) · 🥁 rhythm: play in time with the count-in ·
+          🎚️ touch: practise loud and soft (needs the real piano) ·
           🎵 song: read and play a real piece, first in wait mode, then in tempo mode.
-          Work down the list; each lesson ticks when you pass it.</p>
+          Every stage mixes a bit of each. Work down the list; each lesson ticks when you pass it.</p>
         ${units}
         <footer class="learn-footer">
           <p>Your progress is saved in this browser on this computer. To carry it to another computer,
@@ -167,6 +185,8 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     close();
     lesson = l;
     active = false;
+    touch = null;
+    drawPictures();
     tempoRunning = false;
     waitRunning = false;
     keysShown = false;
@@ -189,6 +209,16 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
       return;
     }
 
+    if (l.kind === 'touch') {
+      await openSong({ name: `${l.id}.musicxml`, text: touchXml(l.title, l) }, { mode: 'wait' });
+      touch = createTouchRun(l);
+      active = true;
+      keyboard.setTargetsVisible(true);
+      keyboard.setLoudness(touch.aimAt);
+      onChange();
+      return;
+    }
+
     // Chord drills: "chords" maps each chord's notes to its name, e.g. { 'C4+E4+G4': 'C' }.
     // With fromNames, only the names are shown and you work out the notes.
     sequence = pickNotes(l.chords ? Object.keys(l.chords) : l.notes, l.count);
@@ -205,13 +235,25 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     hinted = false;
     times = [];
     active = true;
+    picturesShown = !progress.lesson(l.id)?.done;
+    drawPictures();
     keyboard.setTargetsVisible(false);
     stepStart = performance.now();
     onChange();
   }
 
+  // Notes on keys makes no sense when the drill hides its notes (chords from their names).
+  const canShowPictures = () => active && !touch && !lesson.fromNames;
+
+  function drawPictures() {
+    if (!canShowPictures() || !picturesShown) return keyboard.showAll();
+    const names = lesson.chords ? Object.keys(lesson.chords).flatMap((chord) => chord.split('+')) : lesson.notes;
+    keyboard.showRange(names.map((name) => parseNote(name).midi), lesson.clef);
+  }
+
   function finishDrill() {
     active = false;
+    drawPictures(); // back to the whole piano
     keyboard.setTargetsVisible(true);
     const accuracy = Math.round((100 * clean) / sequence.length);
     const secondsPerNote = (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1);
@@ -224,6 +266,28 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
         (wrongPresses ? ` · ${wrongPresses} wrong key${wrongPresses === 1 ? '' : 's'} pressed` : ''),
       ...result,
     });
+    onChange();
+  }
+
+  function finishTouch() {
+    const run = touch;
+    active = false;
+    touch = null;
+    if (run.judged === 0) {
+      showResults({
+        headline: 'I couldn\'t tell how hard you pressed',
+        detail: 'This lesson needs the real piano: computer keys are always the same loudness.',
+        verdict: '',
+      });
+    } else {
+      const accuracy = Math.round((100 * run.good) / run.judged);
+      const result = progress.recordLesson(lesson.id, { accuracy, secondsPerNote: null, passMark: lesson.passMark });
+      showResults({
+        headline: `${run.good} of ${run.judged} beats at the right loudness (${accuracy}%)`,
+        detail: run.summary,
+        ...result,
+      });
+    }
     onChange();
   }
 
@@ -285,7 +349,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     const { newBest } = progress.recordTempo(lesson.id, { bpm, accuracy, passMark: lesson.passMark });
     const best = progress.song(lesson.id)?.bestTempo;
     if (lesson.mode === 'tempo') {
-      // Songs in the rhythm unit are ticked by playing them in time.
+      // "Song in time" lessons are ticked by playing them in time.
       const result = progress.recordLesson(lesson.id, { accuracy, secondsPerNote: null, passMark: lesson.passMark });
       showResults({
         headline,
@@ -367,6 +431,8 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
 
     // True while a drill is running: main.js then hides the answers and some buttons.
     get active() { return active; },
+    // True while a loud-and-soft exercise is running (it shows its own loudness display).
+    get touch() { return touch !== null; },
     // True while a rhythm lesson is open (in tempo mode).
     get rhythm() { return lesson?.kind === 'rhythm'; },
     // True while a song lesson is open (wait or tempo mode).
@@ -385,6 +451,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
 
     // What to show in the toolbar during a drill.
     get message() {
+      if (touch) return `${lesson.title}: ${touch.goal} (${touch.position})`;
       const what = lesson.fromNames ? 'play the chord named above the staff, root from middle C up'
         : lesson.chords ? 'play the chord you see (all its notes)' : 'play the note you see';
       const position = `${lesson.title}: ${what} (${index + 1} of ${sequence.length}).`;
@@ -394,6 +461,7 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
       return hinted ? `${position} Hint: it's ${answer}.` : `${position} Stuck? Press Hint.`;
     },
     get scoreHtml() {
+      if (touch) return touch.meterHtml;
       return `<span class="good">✓ ${clean}</span> <span class="bad">✗ ${wrongPresses}</span>`;
     },
     // A reminder in the toolbar during a rhythm lesson.
@@ -403,8 +471,16 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
 
     // main.js tells us how each note you played went in wait mode: 'correct' or 'wrong',
     // and whether it finished the step (for a chord, the last of its notes).
-    noteResult(result, stepFinished = true) {
+    // Loud-and-soft exercises also need the key and how hard you pressed it.
+    noteResult(result, stepFinished = true, note = null, velocity = undefined) {
       if (!active) return;
+      if (touch) {
+        if (result !== 'correct') return;
+        touch.noteOn(note, velocity, stepFinished);
+        if (touch.finished) finishTouch();
+        else onChange();
+        return;
+      }
       if (result === 'wrong') {
         missed = true;
         wrongPresses++;
@@ -490,8 +566,16 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
       onChange();
     },
 
+    get canShowPictures() { return canShowPictures(); },
+    get picturesShown() { return picturesShown; },
+    togglePictures() {
+      picturesShown = !picturesShown;
+      drawPictures();
+      onChange();
+    },
+
     hint() {
-      if (!active) return;
+      if (!active || touch) return;
       hinted = true;
       keyboard.setTargetsVisible(true);
       onChange();
@@ -506,6 +590,8 @@ export function createLearn({ panel, progress, keyboard, openSong, onChange }) {
     stop() {
       if (!active && !lesson) return;
       active = false;
+      touch = null;
+      drawPictures();
       tempoRunning = false;
       waitRunning = false;
       keysShown = false;

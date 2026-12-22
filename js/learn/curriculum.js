@@ -1,4 +1,6 @@
-// curriculum.js — the list of lessons in the Learn menu, in the order you take them.
+// curriculum.js — all the lessons in the Learn menu, written down topic by topic.
+// The order you take them in is a different one, with the topics mixed: see stages.js.
+// A new lesson has to be added to a stage there too.
 //
 // Every lesson has:
 //   id:    a fixed name, used to remember your progress (don't change it once you've used it)
@@ -34,15 +36,25 @@
 //   counts:   write the counting under the notes
 //   note:     the key to play for every note
 //   passMark: % of notes on time to tick the lesson
+//
+// Touch lessons (loud and soft, see touch.js) also have:
+//   right, left: the tune for each hand, one note per beat ("-" = rest)
+//   aim:         one hand: how hard to press, 1 to 127 (one number, or a list with one per beat)
+//   louder:      two hands: which hand is the loud one ('right', 'left', or a list with one per bar)
+//   passMark:    % of beats at the right loudness to tick the lesson
+
+import { STAGES } from './stages.js';
 
 const DRILL = { kind: 'drill', count: 12, passMark: 90 };
 const SONG = { kind: 'song', passMark: 90 };
 const RHYTHM = { kind: 'rhythm', time: [4, 4], bpm: 60, counts: true, note: 'G4', passMark: 80 };
 
-export const UNITS = [
+const TOUCH = { kind: 'touch', passMark: 80 };
+
+const TOPICS = [
   {
     id: 'treble',
-    title: 'Unit 1 · Treble clef refresher',
+    title: 'Treble clef refresher',
     lessons: [
       {
         kind: 'card', id: 'card-staff',
@@ -267,7 +279,7 @@ export const UNITS = [
         tip: 'Letters above the staff tell you which chord to play.',
         body: [
           'Many songbooks and "lead sheets" only write the tune, with <b>chord names</b> above it: C, Am, F, G7. You read the name and play the chord yourself, usually with the left hand.',
-          'Reading a name: the letter is the <b>root</b>, the bottom note of the snowman. A letter on its own means major (<b>G</b> = G B D). A small <b>m</b> means minor (<b>Am</b> = A C E). A <b>7</b> adds a fourth note (you\'ll meet G7 at the end of the bass clef unit).',
+          'Reading a name: the letter is the <b>root</b>, the bottom note of the snowman. A letter on its own means major (<b>G</b> = G B D). A small <b>m</b> means minor (<b>Am</b> = A C E). A <b>7</b> adds a fourth note (you met G7 in the left-hand chord shapes).',
           'In the next drill the notes are hidden: you only see the names. Build each chord from its root, with the root in the octave that starts at <b>middle C</b> (C4 up to B4).',
         ],
         example: { 'clef': 'treble', 'notes': ['C4+E4+G4', 'D4+F4+A4', 'A4+C5+E5', 'G4+B4+D5'], 'symbols': ['C', 'Dm', 'Am', 'G'], 'labels': ['C E G', 'D F A', 'A C E', 'G B D'] },
@@ -286,7 +298,7 @@ export const UNITS = [
   },
   {
     id: 'bass',
-    title: 'Unit 2 · Bass clef from scratch',
+    title: 'Bass clef from scratch',
     lessons: [
       {
         kind: 'card', id: 'card-bass-clef',
@@ -477,7 +489,7 @@ export const UNITS = [
         id: 'song-ode-chords',
         file: 'songs/learn/ode-chords.musicxml',
         title: 'Song: Ode to Joy with chords (both hands)',
-        tip: 'Your first piece with both hands: the tune you know, with C and G7 chords underneath.',
+        tip: 'The tune you know, now with C and G7 chords underneath. Keep them soft.',
       },
       {
         ...SONG,
@@ -490,9 +502,9 @@ export const UNITS = [
   },
 ];
 
-UNITS.push({
+TOPICS.push({
   id: 'rhythm',
-  title: 'Unit 3 · Rhythm: counting and playing in time',
+  title: 'Rhythm: counting and playing in time',
   lessons: [
     {
       kind: 'card', id: 'card-note-lengths',
@@ -628,9 +640,9 @@ UNITS.push({
   ],
 });
 
-UNITS.push({
+TOPICS.push({
   id: 'both-hands',
-  title: 'Unit 4 · Both hands: real pieces',
+  title: 'Both hands: real pieces',
   lessons: [
     {
       kind: 'card', id: 'card-both-hands',
@@ -691,18 +703,128 @@ UNITS.push({
   ],
 });
 
-UNITS.push({
+TOPICS.push({
+  id: 'loud-soft',
+  title: 'Loud and soft',
+  lessons: [
+    {
+      kind: 'card', id: 'card-touch',
+      title: 'How to play loud and soft',
+      tip: 'It\'s how fast the key goes down, not how hard you push at the bottom.',
+      body: [
+        'A piano gets louder when the key goes down <b>faster</b>. Pushing harder once it\'s at the bottom does nothing.',
+        '<b>Soft:</b> start with your fingertip already touching the key, and let it sink slowly, all the way down. ' +
+          '<b>Loud:</b> keep your wrist loose and let the <b>weight of your arm</b> drop into the key. Don\'t hit it from high up.',
+        'In sheet music, <b>p</b> (piano) means soft, <b>f</b> (forte) means loud, and <b>mf</b> is in between.',
+        'In the next lessons each key shows a number from 1 (barely touching) to 127 (as hard as you can). ' +
+          'Within 15 of it counts. There\'s no hurry: the music waits for you, so get ready before every note.',
+      ],
+    },
+    {
+      ...TOUCH, id: 'touch-soft', aim: 45,
+      title: 'Soft: right hand',
+      tip: 'Fingertips on the keys, and let them sink slowly.',
+      right: 'C4 D4 E4 F4 | G4 F4 E4 D4 | C4 E4 D4 F4 | E4 D4 C4 -',
+    },
+    {
+      ...TOUCH, id: 'touch-loud', aim: 90,
+      title: 'Loud: right hand',
+      tip: 'Loose wrist, and let the weight of your arm drop in.',
+      right: 'C4 D4 E4 F4 | G4 F4 E4 D4 | C4 E4 D4 F4 | E4 D4 C4 -',
+    },
+    {
+      ...TOUCH, id: 'touch-left-soft', aim: 45,
+      title: 'Soft: left hand',
+      tip: 'The left hand is usually the quiet one, so this is worth getting really comfortable.',
+      left: 'C3 D3 E3 F3 | G3 F3 E3 D3 | C3 G3 E3 G3 | C3 G3 C3 -',
+    },
+    {
+      ...TOUCH, id: 'touch-switch',
+      title: 'Switching: soft, then loud',
+      tip: 'Four soft, four loud, then two and two. Get ready before each change.',
+      right: 'C4 D4 E4 F4 | G4 F4 E4 D4 | C4 D4 E4 F4 | G4 F4 E4 C4',
+      aim: [45, 45, 45, 45, 90, 90, 90, 90, 45, 45, 90, 90, 45, 45, 90, 90],
+    },
+    {
+      ...TOUCH, id: 'touch-swell',
+      title: 'Growing and fading',
+      tip: 'A little louder with every note, then a little softer. Musicians say crescendo and diminuendo.',
+      right: 'C4 D4 E4 F4 | G4 A4 B4 C5 | C5 B4 A4 G4 | F4 E4 D4 C4',
+      aim: [40, 48, 56, 64, 72, 80, 88, 96, 96, 88, 80, 72, 64, 56, 48, 40],
+    },
+    {
+      kind: 'card', id: 'card-two-volumes',
+      title: 'One loud hand, one soft hand',
+      tip: 'Why it feels impossible at first, and the tricks that fix it.',
+      body: [
+        'Your hands like to copy each other: when one plays loud, the other wants to as well. ' +
+          'Almost everybody struggles with this, and it gets better with slow practice.',
+        '<b>1. Ghost the soft hand.</b> Play the loud hand properly while the other only <b>touches</b> its keys, ' +
+          'without making a sound. Then let it press just enough to be heard.',
+        '<b>2. Lean.</b> Tip your weight slightly towards the loud hand, and let the soft arm feel light, as if it\'s floating.',
+        '<b>3. Overdo it.</b> Aim for far too loud and far too soft. What feels exaggerated to you usually sounds just right.',
+        '<b>4. Go very slowly.</b> Before each beat, think "this hand heavy, that hand light", then play.',
+        'In these lessons <b>only the difference between your hands counts</b>: the loud one needs to be at least 20 louder. ' +
+          'You\'ll see a bar for each hand, so you can watch them pull apart.',
+      ],
+    },
+    {
+      ...TOUCH, id: 'touch-turns', louder: 'right',
+      title: 'Taking turns: right loud, left soft',
+      tip: 'One hand at a time, so you can feel the difference before playing together.',
+      right: 'C4 - E4 - | G4 - E4 - | F4 - D4 - | E4 - C4 -',
+      left: '- C3 - C3 | - G3 - G3 | - F3 - G3 | - C3 - C3',
+    },
+    {
+      ...TOUCH, id: 'touch-right-over', louder: 'right',
+      title: 'Together: right loud, left soft',
+      tip: 'Both hands play the same notes. Try ghosting the left hand first.',
+      right: 'C4 C4 D4 D4 | E4 E4 F4 F4 | G4 F4 E4 D4 | C4 E4 C4 -',
+      left: 'C3 C3 D3 D3 | E3 E3 F3 F3 | G3 F3 E3 D3 | C3 E3 C3 -',
+    },
+    {
+      ...TOUCH, id: 'touch-left-over', louder: 'left',
+      title: 'Together: left loud, right soft',
+      tip: 'The other way round. Useful when the tune is in the left hand.',
+      right: 'C4 C4 D4 D4 | E4 E4 F4 F4 | G4 F4 E4 D4 | C4 E4 C4 -',
+      left: 'C3 C3 D3 D3 | E3 E3 F3 F3 | G3 F3 E3 D3 | C3 E3 C3 -',
+    },
+    {
+      ...TOUCH, id: 'touch-ode', louder: 'right',
+      title: 'Ode to Joy: the tune sings, the left hand whispers',
+      tip: 'A real tune over a quiet left hand.',
+      right: 'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | D4 C4 C4 -',
+      left: 'C3 - G3 - | C3 - G3 - | C3 - G3 - | G3 - C3 -',
+    },
+    {
+      ...TOUCH, id: 'touch-chords', louder: 'right',
+      title: 'Twinkle Twinkle over soft chords',
+      tip: 'Three notes at once want to be loud. Keep the chords light.',
+      right: 'C4 C4 G4 G4 | A4 A4 G4 - | F4 F4 E4 E4 | D4 D4 C4 -',
+      left: 'C3+E3+G3 - C3+E3+G3 - | F3+A3 - C3+E3+G3 - | F3+A3 - C3+E3+G3 - | G3+B3 - C3+E3+G3 -',
+    },
+    {
+      ...TOUCH, id: 'touch-swap', louder: ['right', 'right', 'left', 'left', 'right', 'left'],
+      title: 'Swapping: which hand is loud?',
+      tip: 'The loud hand changes as you go. Watch the p and f, and the numbers on the keys. If you can do this, you\'ve got it.',
+      right: 'C4 D4 E4 F4 | G4 F4 E4 D4 | C4 D4 E4 F4 | G4 F4 E4 D4 | C4 E4 G4 E4 | C4 E4 C4 -',
+      left: 'C3 D3 E3 F3 | G3 F3 E3 D3 | C3 D3 E3 F3 | G3 F3 E3 D3 | C3 E3 G3 E3 | C3 E3 C3 -',
+    },
+  ],
+});
+
+TOPICS.push({
   id: 'your-music',
-  title: 'Unit 5 · Your music: Obaachan',
+  title: 'Your music: Obaachan',
   lessons: [
     {
       kind: 'card', id: 'card-learning-obaachan',
       title: 'Learning a long piece, one section at a time',
       tip: 'Obaachan is 96 bars: learn it in ten sections.',
       body: [
-        'Obaachan is much harder than the Unit 4 pieces: five flats, triplets and both hands busy. ' +
+        'Obaachan is much harder than the other pieces here: five flats, triplets and both hands busy. ' +
           'Nobody learns a piece like this from start to finish in one go. You learn it <b>a section at a time</b>.',
-        'Each lesson below opens one section (the letters printed above the music) as a <b>segment</b> that loops. ' +
+        'Each Obaachan lesson opens one section (the letters printed above the music) as a <b>segment</b> that loops. ' +
           'Every time you get to the end of it, you see how many notes you got right. ' +
           '90% or better with the keys hidden ticks the lesson. Close the result and keep going round.',
         'Then try it in <b>tempo mode</b>: the best speed you manage with 90% on time is saved. ' +
@@ -784,5 +906,19 @@ UNITS.push({
     },
   ],
 });
+
+// Build the menu: look up each stage's lessons by id. A misspelt, repeated or forgotten lesson
+// is an error straight away, so nothing can quietly go missing.
+const lessonsById = new Map(TOPICS.flatMap((topic) => topic.lessons).map((lesson) => [lesson.id, lesson]));
+const unplaced = new Set(lessonsById.keys());
+
+export const UNITS = STAGES.map((stage) => ({
+  ...stage,
+  lessons: stage.lessons.map((id) => {
+    if (!unplaced.delete(id)) throw new Error(`stages.js: "${id}" doesn't exist or is listed twice`);
+    return lessonsById.get(id);
+  }),
+}));
+if (unplaced.size > 0) throw new Error(`stages.js: not in any stage: ${[...unplaced].join(', ')}`);
 
 export const ALL_LESSONS = UNITS.flatMap((unit) => unit.lessons);
